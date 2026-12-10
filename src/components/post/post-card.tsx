@@ -14,7 +14,7 @@ export function PostCard({ post, compact, signedIn, showPlace = true }: { post: 
   return (
     <article className="border-t border-line pt-5" aria-labelledby={`post-${post.id}-title`}>
       <header className="mb-3 flex items-center gap-3">
-        <Link href={`/u/${post.author.username}`} className="shrink-0"><Avatar name={name} avatarKey={post.author.avatarKey} size={36} /></Link>
+        <Link href={`/u/${post.author.username}`} className="shrink-0" aria-label={`${name}’s profile`}><Avatar name={name} avatarKey={post.author.avatarKey} size={36} /></Link>
         <div className="min-w-0 flex-1 text-sm leading-tight">
           <Link href={`/u/${post.author.username}`} className="font-medium hover:underline">{name}</Link>
           {post.isFounding ? <span className="meta"> · first to discover this place</span> : null}

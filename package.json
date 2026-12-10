@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "description": "BeenThere — community-driven place discovery. Real places. Real people. Real experiences.",
-  "engines": { "node": ">=20.9" },
+  "engines": {
+    "node": ">=20.9"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -38,6 +40,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/leaflet": "^1.9.20",
     "@types/node": "^22",
