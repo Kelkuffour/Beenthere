@@ -164,6 +164,7 @@ export async function createPhotoPost(viewer: { id: string }, raw: PhotoPostInpu
   });
 }
 
+/** Currency is set by the spending_consistency trigger from the place's country ('XXX' = ISO "no currency" until then). */
 async function insertSpending(tx: Sql, postId: string, locationId: string, userId: string, s: { amount: number; partySize: number }, visitDate: string) {
   await tx`insert into spending_reports (post_id, location_id, user_id, amount, currency, party_size, visit_date)
            values (${postId}, ${locationId}, ${userId}, ${s.amount}, 'XXX', ${s.partySize}, ${visitDate})`;

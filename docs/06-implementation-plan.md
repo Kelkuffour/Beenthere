@@ -12,7 +12,7 @@ Each phase ends with lint, type-check, the relevant automated tests and a build.
 | 6 — Hardening | Rate limits, origin checks, security headers/CSP, moderation dashboard (reports, edits, duplicates, merge, users, appeals, audit), account export/deletion, SEO (metadata, OG images, JSON-LD, sitemap, robots), accessibility pass, E2E across mobile/tablet/desktop. | Full test suite, E2E + axe, production build. |
 
 Development seed data (`scripts/seed-dev.mjs`) is clearly marked: seed accounts are
-named `dev-seed-*`, every seed text begins with "[DEV SEED]", and seed images are
+named `dev_seed_*` (emails `@example.invalid`), every seed text begins with "[DEV SEED]", and seed images are
 generated abstract colour fields labelled "DEV SEED". The script refuses to run when
 `NODE_ENV=production` or when the database URL points at a non-local host unless
 `ALLOW_DEV_SEED=1` is set.

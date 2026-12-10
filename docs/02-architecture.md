@@ -26,7 +26,7 @@
 | Layer | Path | Responsibility |
 |---|---|---|
 | Presentation | `app/`, `components/` | Pages, layouts, UI components. No SQL. |
-| Actions / handlers | `app/**/actions.ts`, `app/api/**` | Parse input with Zod, resolve viewer, call services, map results to UI state. |
+| Actions / handlers | `app/actions/*.ts`, `app/api/**` | Parse input with Zod, resolve viewer, call services, map results to UI state. |
 | Business logic | `server/services/` | Location creation, duplicate scoring, reviews, uploads, moderation, budget, search. Framework-free and testable. |
 | Data access | `server/db/` | postgres.js client, role-scoped transactions, query modules. |
 | Validation | `lib/validation/` | Zod schemas shared by client forms and server. |
