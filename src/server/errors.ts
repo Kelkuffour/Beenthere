@@ -9,7 +9,7 @@ export class AppError extends Error {
 }
 
 export type ActionResult<T = undefined> =
-  | ({ ok: true } & (T extends undefined ? { data?: undefined } : { data: T }))
+  | ({ ok: true } & ([T] extends [undefined] ? { data?: undefined } : { data: T }))
   | { ok: false; error: string; code: AppErrorCode; fieldErrors?: Record<string, string> };
 
 /** Convert unknown errors into a safe ActionResult; logs unexpected ones. */
