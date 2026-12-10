@@ -1,6 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/cn';
+import { IconStar } from '../icons';
 
 const WORDS = ['', 'Poor', 'Below average', 'Good', 'Very good', 'Excellent'];
 
@@ -11,19 +12,19 @@ export function RatingInput({ name, value, onChange, label, size = 'lg', error }
   return (
     <fieldset>
       <legend className={cn('font-medium', size === 'lg' ? 'mb-2 text-sm' : 'mb-1 text-sm text-ink-soft')}>{label}</legend>
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-0.5">
         {[1, 2, 3, 4, 5].map((n) => (
           <label key={n} className="cursor-pointer">
             <input type="radio" name={name} value={n} checked={value === n} onChange={() => onChange(n)} className="peer sr-only" />
             <span aria-hidden className={cn(
-              'grid place-items-center rounded-xs border font-display tabular-nums transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-laterite',
-              size === 'lg' ? 'size-11 text-lg' : 'size-9 text-sm',
-              value !== null && n <= value ? 'border-laterite bg-laterite text-white' : 'border-line-strong text-ink-soft hover:border-ink',
-            )}>{n}</span>
-            <span className="sr-only">{n} — {WORDS[n]}</span>
+              'grid place-items-center rounded-control transition-[color,transform] duration-150 hover:scale-110 peer-focus-visible:outline-2 peer-focus-visible:outline-accent',
+              size === 'lg' ? 'size-11' : 'size-10',
+              value !== null && n <= value ? 'text-ink' : 'text-line-strong/60 hover:text-ink-muted',
+            )}><IconStar size={size === 'lg' ? 32 : 24} /></span>
+            <span className="sr-only">{n} star{n === 1 ? '' : 's'}: {WORDS[n]}</span>
           </label>
         ))}
-        {value ? <span className="ml-2 text-sm text-ink-soft">{WORDS[value]}</span> : null}
+        {value ? <span className="reveal ml-3 text-sm font-medium">{WORDS[value]}</span> : null}
       </div>
       {error ? <p role="alert" className="mt-1 text-xs text-danger">{error}</p> : null}
     </fieldset>
@@ -39,7 +40,7 @@ export function YesNo({ name, label, value, onChange }: { name: string; label: s
         {opts.map(([l, v]) => (
           <label key={l} className="cursor-pointer">
             <input type="radio" name={name} checked={value === v} onChange={() => onChange(v)} className="peer sr-only" />
-            <span className="inline-flex h-9 items-center rounded-xs border border-line-strong px-3 text-sm peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:outline-2 peer-focus-visible:outline-laterite">{l}</span>
+            <span className="inline-flex h-10 items-center rounded-control border border-line bg-surface px-3.5 text-sm peer-checked:border-ink peer-checked:bg-ink peer-checked:text-canvas peer-focus-visible:outline-2 peer-focus-visible:outline-accent">{l}</span>
           </label>
         ))}
       </div>

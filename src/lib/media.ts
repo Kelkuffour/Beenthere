@@ -13,3 +13,9 @@ export function mediaSrcSet(storageKey: string, maxWidth = 1600): string {
     .map((w) => `${mediaUrl(storageKey, w)} ${w}w`)
     .join(', ');
 }
+
+/** Aspect ratio for a photo, clamped so extreme panoramas or tall shots stay in rhythm. */
+export function photoAspect(width: number, height: number, min = 0.75, max = 1.78) {
+  const r = Math.min(Math.max(width / Math.max(height, 1), min), max);
+  return `${Math.round(r * 1000) / 1000}`;
+}

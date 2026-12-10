@@ -8,14 +8,14 @@ export function ModNote({ name = 'note', placeholder = 'Note for the audit log',
   return (
     <label className="flex-1 basis-56">
       <span className="sr-only">{placeholder}</span>
-      <input name={name} placeholder={placeholder} required={required} maxLength={500} className="h-9 w-full rounded-xs border border-line-strong bg-paper-raised px-2 text-sm" />
+      <input name={name} placeholder={placeholder} required={required} maxLength={500} className="h-10 w-full rounded-control border border-line-strong bg-surface px-2 text-sm" />
     </label>
   );
 }
 
 export function ModButton({ children, tone = 'default', name, value }: { children: ReactNode; tone?: 'default' | 'danger' | 'primary'; name?: string; value?: string }) {
-  const t = tone === 'danger' ? 'bg-danger text-white' : tone === 'primary' ? 'bg-ink text-paper' : 'border border-line-strong hover:border-ink';
-  return <button name={name} value={value} className={`h-9 rounded-xs px-3 text-xs font-medium ${t}`}>{children}</button>;
+  const t = tone === 'danger' ? 'bg-danger text-white' : tone === 'primary' ? 'bg-ink text-canvas' : 'border border-line-strong hover:border-ink';
+  return <button name={name} value={value} className={`press h-10 rounded-control px-3 text-sm font-medium ${t}`}>{children}</button>;
 }
 
 export function Hidden({ name, value }: { name: string; value: string }) {

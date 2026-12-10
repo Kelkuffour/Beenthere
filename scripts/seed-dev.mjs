@@ -6,7 +6,11 @@
  * locally. Everything is labelled:
  *   - accounts are named dev-seed-*  (emails @example.invalid)
  *   - every text begins with "[DEV SEED]"
- *   - every image is a generated placeholder stamped "DEV SEED"
+ *   - images are stock photographs from Unsplash (Unsplash License: free to use,
+ *     no permission needed), stamped "DEV SAMPLE" near the centre. They are NOT
+ *     photos of these (fictional) places and are never used outside development.
+ *     They are downloaded at seed time into .data/dev-photos (not committed).
+ *     Offline, a generated placeholder stamped "DEV SEED" is used instead.
  *   - place names are invented and end with "(dev seed)"
  *
  * Refuses to run when NODE_ENV=production or against a non-local database,
@@ -17,7 +21,7 @@
  * they are uploaded to the "media" bucket using SUPABASE_SERVICE_ROLE_KEY.
  */
 import { randomUUID } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import postgres from 'postgres';
 import sharp from 'sharp';
@@ -72,20 +76,69 @@ async function store(key, data) {
   await writeFile(path, data);
 }
 
-async function upload(userId, label, sub) {
-  const color = pick(PALETTE);
-  const png = await makeImage(label, sub, color);
+// Unsplash photo ids by category (see scripts/dev-photos.md for the list and licence).
+const DEV_PHOTOS = {
+  restaurants: ['1414235077428-338989a2e8c0', '1504674900247-0877df9cc836', '1517248135467-4c7edcad34c4', '1528605248644-14dd04022da1', '1540189549336-e6e99c3679fe', '1546069901-ba9599a7e63c', '1600891964599-f61ba0e24092', '1525610553991-2bede1a236e2', '1555396273-367ea4eb4db5'],
+  cafes: ['1493857671505-72967e2e2760', '1495474472287-4d71bcdd2085', '1501339847302-ac426a4a7cbb', '1509042239860-f550ce710b93', '1521017432531-fbd92d768814', '1554118811-1e0d58224f24'],
+  'bars-lounges': ['1470337458703-46ad1756a187', '1514933651103-005eec06c04b', '1572116469696-31de0f17cc34', '1542314831-068cd1dbfeeb'],
+  beaches: ['1507525428034-b723cf961d3e', '1519046904884-53103b34b206', '1559339352-11d035aa65de', '1566073771259-6a8506099945'],
+  recreation: ['1534438327276-14e5300c3a48', '1441974231531-c6227db76b6e', '1519046904884-53103b34b206'],
+  parks: ['1441974231531-c6227db76b6e', '1519046904884-53103b34b206', '1507525428034-b723cf961d3e'],
+  attractions: ['1555396273-367ea4eb4db5', '1521017432531-fbd92d768814', '1441974231531-c6227db76b6e'],
+};
+// Varied proportions so grids and masonry look like real community uploads.
+const ASPECTS = [[1600, 1200], [1200, 1600], [1600, 1600], [1600, 900], [1280, 1600], [1600, 1067]];
+const used = {};
+let aspectTurn = 0;
+
+async function devPhoto(cat) {
+  const pool = DEV_PHOTOS[cat] ?? DEV_PHOTOS.restaurants;
+  const n = (used[cat] = (used[cat] ?? -1) + 1);
+  const id = pool[n % pool.length];
+  const cache = join(resolve('.data/dev-photos'), `${id}.jpg`);
+  try { return await readFile(cache); } catch { /* not cached yet */ }
+  try {
+    const res = await fetch(`https://images.unsplash.com/photo-${id}?w=1600&q=80&fm=jpg`, { signal: AbortSignal.timeout(20_000) });
+    if (!res.ok) throw new Error(String(res.status));
+    const buf = Buffer.from(await res.arrayBuffer());
+    await mkdir(dirname(cache), { recursive: true });
+    await writeFile(cache, buf);
+    return buf;
+  } catch (e) {
+    console.warn(`  (offline? using a generated placeholder instead of Unsplash photo ${id}: ${e.message})`);
+    return null;
+  }
+}
+
+// Centred, a little below the middle: survives the object-cover crops used by cards
+// (4:5, 3:4, 4:3, 16:9 all keep the central area of the frame).
+const STAMP = (w, h) => {
+  const bw = 214, bh = 40, x = Math.round((w - bw) / 2), y = Math.round(h * 0.64);
+  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
+  <rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="6" fill="rgba(0,0,0,0.55)"/>
+  <text x="${x + 16}" y="${y + 27}" font-family="sans-serif" font-size="20" font-weight="700" fill="#fff" letter-spacing="2">DEV SAMPLE</text>
+</svg>`);
+};
+
+async function upload(userId, label, sub, cat) {
+  const [w0, h0] = ASPECTS[aspectTurn++ % ASPECTS.length];
+  const photo = await devPhoto(cat);
+  const base = photo
+    ? await sharp(photo).rotate().resize(w0, h0, { fit: 'cover', position: 'attention' }).composite([{ input: STAMP(w0, h0) }]).png().toBuffer()
+    : await sharp(await makeImage(label, sub, pick(PALETTE))).resize(w0, h0, { fit: 'cover' }).png().toBuffer();
+  const { dominant } = await sharp(base).stats();
+  const color = `#${[dominant.r, dominant.g, dominant.b].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
   const id = randomUUID();
   const key = `photos/${id.slice(0, 2)}/${id}`;
   let bytes = 0;
   for (const w of [480, 960, 1600]) {
-    const webp = await sharp(png).resize({ width: w }).webp({ quality: 78 }).toBuffer();
+    const webp = await sharp(base).resize({ width: Math.min(w, w0) }).webp({ quality: 78 }).toBuffer();
     bytes += webp.byteLength;
     await store(`${key}/${w}.webp`, webp);
   }
   await sql`insert into media_uploads (id, user_id, storage_key, width, height, dominant_color, bytes, consumed_at)
-            values (${id}, ${userId}, ${key}, 1600, 1200, ${color}, ${bytes}, now())`;
-  return { id, key, color };
+            values (${id}, ${userId}, ${key}, ${w0}, ${h0}, ${color}, ${bytes}, now())`;
+  return { id, key, color, width: w0, height: h0 };
 }
 
 const PEOPLE = [
@@ -165,10 +218,10 @@ async function main() {
     // Founding post
     const [fp] = await sql`insert into posts (location_id, user_id, kind, body, visit_date, is_founding, created_at)
       values (${loc.id}, ${founder.id}, 'photos', ${`${TAG} First visit — added this place.`}, ${daysAgo(60 + i)}, true, now() - ${`${60 + i} days`}::interval) returning id`;
-    for (const [pos, pc] of ['exterior', 'interior'].entries()) {
-      const up = await upload(founder.id, baseName, `${pc} · fictional`);
+    for (const [pos, pc] of ['exterior', 'interior', ['restaurants', 'cafes', 'bars-lounges'].includes(cat) ? 'food' : 'other'].entries()) {
+      const up = await upload(founder.id, baseName, `${pc} · fictional`, cat);
       await sql`insert into photos (id, post_id, location_id, user_id, storage_key, width, height, dominant_color, category, caption, position, created_at)
-                values (${up.id}, ${fp.id}, ${loc.id}, ${founder.id}, ${up.key}, 1600, 1200, ${up.color}, ${pc}, ${`${TAG} ${pc}`}, ${pos}, now() - ${`${60 + i} days`}::interval)`;
+                values (${up.id}, ${fp.id}, ${loc.id}, ${founder.id}, ${up.key}, ${up.width}, ${up.height}, ${up.color}, ${pc}, ${`${TAG} ${pc}`}, ${pos}, now() - ${`${60 + i} days`}::interval)`;
     }
 
     // Reviews from other people
@@ -189,9 +242,9 @@ async function main() {
                   values (${p.id}, ${loc.id}, ${u.id}, ${Math.round(per * party)}, 'GHS', ${party}, ${daysAgo(ago)})`;
       }
       if (r === 0) {
-        const up = await upload(u.id, baseName, 'food · fictional');
+        const up = await upload(u.id, baseName, 'food · fictional', cat);
         await sql`insert into photos (id, post_id, location_id, user_id, storage_key, width, height, dominant_color, category, position, created_at)
-                  values (${up.id}, ${p.id}, ${loc.id}, ${u.id}, ${up.key}, 1600, 1200, ${up.color}, ${cat === 'restaurants' ? 'food' : 'other'}, 0, now() - ${`${ago} days`}::interval)`;
+                  values (${up.id}, ${p.id}, ${loc.id}, ${u.id}, ${up.key}, ${up.width}, ${up.height}, ${up.color}, ${cat === 'restaurants' ? 'food' : 'other'}, 0, now() - ${`${ago} days`}::interval)`;
       }
       await sql`insert into saved_places (user_id, location_id) values (${u.id}, ${loc.id}) on conflict do nothing`;
     }

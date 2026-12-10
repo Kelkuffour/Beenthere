@@ -21,8 +21,7 @@
     "db:seed:dev": "node scripts/seed-dev.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/hanken-grotesk": "^5.3.1",
-    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource-variable/geist": "^5.3.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "jose": "^6.3.1",

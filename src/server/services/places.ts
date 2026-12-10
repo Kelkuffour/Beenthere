@@ -256,3 +256,15 @@ export async function nearbyPlaces(viewerId: string | null, place: { id: string;
     return rows.map(normalizePlace);
   });
 }
+
+/** Same category in the same city, best rated first: "If you liked this". */
+export async function similarPlaces(viewerId: string | null, place: { id: string; categorySlug: string; citySlug: string }, limit = 4): Promise<PlaceSummary[]> {
+  return asViewer(viewerId, async (tx) => {
+    const rows = await tx<PlaceSummary[]>`
+      select ${placeColumns(tx)} from locations l ${placeJoins(tx)}
+       where l.status = 'active' and l.id <> ${place.id} and cat.slug = ${place.categorySlug} and c.slug = ${place.citySlug}
+       order by l.rating_avg desc nulls last, l.photo_count desc, l.id
+       limit ${limit}`;
+    return rows.map(normalizePlace);
+  });
+}

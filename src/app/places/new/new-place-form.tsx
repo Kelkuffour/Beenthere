@@ -124,7 +124,7 @@ export function NewPlaceForm({ cities, categories, facilities, photoCategories, 
   if (sentForReview) {
     return (
       <div className="max-w-xl space-y-4">
-        <Notice tone="success">Thanks — your place has been sent to a moderator together with your photos. We’ll publish it if it turns out to be a different place, and you can see the outcome under Settings → Moderation notices.</Notice>
+        <Notice tone="success">Thanks. Your place has been sent to a moderator together with your photos. We’ll publish it if it turns out to be a different place, and you can see the outcome under Settings → Moderation notices.</Notice>
         <Link href="/" className="link">Back to discovering</Link>
       </div>
     );
@@ -167,8 +167,8 @@ export function NewPlaceForm({ cities, categories, facilities, photoCategories, 
         <section id="matches" aria-live="polite" aria-labelledby="s-matches" className="space-y-3">
           {checking ? <p className="meta">Checking for places that already exist nearby…</p> : null}
           {same ? (
-            <div className="space-y-3 border-l-2 border-laterite pl-4">
-              <h2 id="s-matches" className="font-display text-xl">This place is already on BeenThere</h2>
+            <div className="reveal space-y-3 rounded-panel bg-accent-wash/60 p-4 md:p-5">
+              <h2 id="s-matches" className="display-sm">This place is already on BeenThere</h2>
               <p className="text-sm text-ink-soft">One profile per place keeps everything in one spot. Add your photos and review to the existing profile instead. If it’s a different branch, move the pin to its exact entrance.</p>
               <CandidateList items={[same]} />
               <details className="text-sm">
@@ -183,12 +183,12 @@ export function NewPlaceForm({ cities, categories, facilities, photoCategories, 
               </details>
             </div>
           ) : likely.length > 0 ? (
-            <div className={`space-y-3 border-l-2 pl-4 ${needsConfirm && undecided.length ? 'border-warning' : 'border-line-strong'}`}>
-              <h2 id="s-matches" className="font-display text-xl">Is it one of these?</h2>
+            <div className={`reveal space-y-3 rounded-panel p-4 md:p-5 ${needsConfirm && undecided.length ? 'bg-[#f8f1e4]' : 'bg-sunken'}`}>
+              <h2 id="s-matches" className="display-sm">Is it one of these?</h2>
               <p className="text-sm text-ink-soft">
                 {undecided.length
                   ? 'We found similar places nearby. If yours is one of them, add your photos there. Otherwise mark each as “not the same place”.'
-                  : 'Thanks — you’ve confirmed your place is different from these.'}
+                  : 'Thanks. You’ve confirmed your place is different from these.'}
               </p>
               <CandidateList items={likely} dismissed={dismissed}
                 onDismiss={(id) => setDismissed((s) => new Set(s).add(id))}
@@ -221,7 +221,7 @@ export function NewPlaceForm({ cities, categories, facilities, photoCategories, 
         <details className="group border-t border-line pt-5" open={Boolean(err('website') || err('phone') || err('contactEmail'))}>
           <summary className="flex cursor-pointer list-none items-baseline justify-between">
             <span className="display-sm">More details</span>
-            <span className="meta group-open:hidden">optional — show</span>
+            <span className="meta group-open:hidden">Optional</span>
           </summary>
           <div className="mt-5 space-y-5">
             <Field label="Description" htmlFor="description" optional error={err('description')}>
@@ -244,7 +244,7 @@ export function NewPlaceForm({ cities, categories, facilities, photoCategories, 
                 {PRICE_LEVELS.map(([v, label]) => (
                   <label key={v} className="cursor-pointer">
                     <input type="radio" value={v} {...register('priceLevel')} className="peer sr-only" />
-                    <span className="inline-flex h-9 items-center rounded-xs border border-line-strong px-3 text-sm peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:outline-2 peer-focus-visible:outline-laterite">{label}</span>
+                    <span className="inline-flex h-9 items-center rounded-control border border-line bg-surface px-3 text-sm peer-checked:border-ink peer-checked:bg-ink peer-checked:text-canvas peer-focus-visible:outline-2 peer-focus-visible:outline-accent">{label}</span>
                   </label>
                 ))}
               </div>
@@ -262,14 +262,14 @@ export function NewPlaceForm({ cities, categories, facilities, photoCategories, 
           </div>
         </details>
 
-        <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] z-10 space-y-3 border-t border-line bg-paper/95 py-4 md:static md:bg-transparent">
+        <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] z-10 space-y-3 border-t border-line bg-canvas py-4 md:static md:bg-transparent">
           <FormError message={formError} />
-          {same ? <p className="text-sm text-ink-soft">This place already exists — add to it instead.</p> : null}
+          {same ? <p className="text-sm text-ink-soft">This place already exists. Add your photos to it instead.</p> : null}
           <Button type="submit" size="lg" className="w-full" pending={pending}
             disabled={pending || busy || Boolean(same) || (likely.length > 0 && undecided.length > 0 && needsConfirm)}>
             {busy ? 'Waiting for photos…' : 'Add this place'}
           </Button>
-          <p className="meta">You’ll be credited as the first to add it. That’s a thank-you, not ownership — anyone can suggest edits.</p>
+          <p className="meta">You’ll be credited as the first to add it. That’s a thank-you, not ownership: anyone can suggest edits.</p>
         </div>
       </div>
     </form>

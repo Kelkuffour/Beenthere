@@ -29,7 +29,7 @@ export default async function NoticesPage() {
       <p className="mt-2 text-ink-soft">Decisions that affect you, and what happened to things you reported or suggested.</p>
 
       <h2 className={h}>Decisions about your account or content</h2>
-      {n.actions.length === 0 ? <p className="text-sm text-ink-soft">Nothing — all clear.</p> : (
+      {n.actions.length === 0 ? <p className="text-sm text-ink-soft">Nothing here. All clear.</p> : (
         <ul className="divide-y divide-line border-y border-line">
           {n.actions.map((a) => (
             <li key={a.id} className="space-y-1 py-4 text-sm">

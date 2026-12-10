@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { IconArrowRight } from '../icons';
+import { buttonClass } from './button';
 
 /** Cursor pagination as plain links: works without JavaScript and is crawlable. */
 export function Pager({ basePath, params, nextCursor, isFirst, label = 'More' }: {
@@ -11,9 +11,9 @@ export function Pager({ basePath, params, nextCursor, isFirst, label = 'More' }:
     return s ? `${basePath}?${s}` : basePath;
   };
   return (
-    <nav aria-label="Pagination" className="mt-10 flex items-center justify-between border-t border-line pt-5 text-sm">
-      {!isFirst ? <Link href={qs()} className="link">Back to the start</Link> : <span />}
-      {nextCursor ? <Link href={qs(nextCursor)} rel="next" className="inline-flex items-center gap-1.5 font-medium hover:text-laterite">{label} <IconArrowRight size={16} /></Link> : <span className="meta">That’s everything.</span>}
+    <nav aria-label="Pagination" className="mt-12 flex flex-col items-center gap-3 text-sm">
+      {nextCursor ? <Link href={qs(nextCursor)} rel="next" className={buttonClass('secondary', 'md', 'min-w-40')}>{label}</Link> : <p className="meta">That’s everything.</p>}
+      {!isFirst ? <Link href={qs()} className="link text-ink-muted">Back to the start</Link> : null}
     </nav>
   );
 }

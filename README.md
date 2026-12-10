@@ -19,7 +19,7 @@ spent. Every place has one canonical profile; nobody owns a place.
 | [02 Architecture](docs/02-architecture.md) | Layers, data access, auth, key trade-offs |
 | [03 Database](docs/03-database.md) | Schema, RLS model, functions, rating and spending maths |
 | [04 Duplicate prevention](docs/04-duplicate-prevention.md) | Matching rules, concurrency, merges |
-| [05 Design system](docs/05-design-system.md) | "Field Notes" visual language |
+| [05 Design system](docs/05-design-system.md) | Pointer to DESIGN.md (the design system) |
 | [06 Implementation plan](docs/06-implementation-plan.md) | Phases, dev seed rules |
 | [07 Risks and costs](docs/07-risks-and-costs.md) | Technical risks, monthly cost estimates |
 | [08 Security assessment](docs/08-security.md) | Threat model, controls, what is tested |

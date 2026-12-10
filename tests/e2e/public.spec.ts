@@ -9,7 +9,7 @@ const a11y = async (page: import('@playwright/test').Page) => {
 
 test('home shows community sections and passes accessibility checks', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('See it before you go');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('See somewhere new');
   await expect(page.getByText('(dev seed)').first()).toBeVisible();
   await a11y(page);
 });
@@ -73,4 +73,62 @@ test('upload API rejects anonymous and cross-origin requests', async ({ request 
   expect([401, 403]).toContain(anon.status());
   const cross = await request.post('/api/uploads', { headers: { origin: 'https://evil.example.com' }, multipart: { file: { name: 'a.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('x') } } });
   expect(cross.status()).toBe(403);
+});
+
+for (const [name, path] of [
+  ['place profile', '/places/palm-courtyard-kitchen-dev-seed'],
+  ['feed', '/feed'],
+  ['search', '/search?city=accra'],
+  ['map', '/map'],
+  ['contribute', '/contribute'],
+  ['budget', '/budget?budget=300&people=2'],
+  ['profile', '/u/dev_seed_ama'],
+  ['sign in', '/login'],
+  ['guidelines', '/guidelines'],
+] as const) {
+  test(`${name} passes accessibility checks`, async ({ page }) => {
+    await page.goto(path);
+    await page.waitForLoadState('networkidle').catch(() => {});
+    await a11y(page);
+  });
+}
+
+test('search suggestions offer places as you type', async ({ page }) => {
+  await page.goto('/search');
+  const box = page.getByRole('combobox');
+  await box.fill('waakye');
+  await expect(page.getByRole('option', { name: /Gold Coast Waakye Corner/ })).toBeVisible();
+  await box.press('ArrowDown');
+  await box.press('ArrowDown');
+  await box.press('Enter');
+  await expect(page).toHaveURL(/\/places\/gold-coast-waakye-corner-dev-seed/);
+});
+
+test('feed filters switch between discover, recent and trending', async ({ page }) => {
+  await page.goto('/feed');
+  const filters = page.getByRole('navigation', { name: 'Feed filter' });
+  await expect(filters.getByRole('link', { name: 'Discover' })).toHaveAttribute('aria-current', 'page');
+  await filters.getByRole('link', { name: 'Recent' }).click();
+  await expect(page).toHaveURL(/tab=recent/);
+  await expect(page.getByRole('article').first()).toBeVisible();
+  await filters.getByRole('link', { name: 'Trending' }).click();
+  await expect(page).toHaveURL(/tab=trending/);
+});
+
+test('contribute starts by finding an existing place', async ({ page }) => {
+  await page.goto('/contribute');
+  await page.getByLabel('Which place did you visit?').fill('blue shutter');
+  await expect(page.getByText(/Blue Shutter Café/).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Add a new place' })).toBeVisible();
+});
+
+test('map lists places and opens a preview from the list sheet', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/map');
+  const sheet = page.locator('[aria-controls="map-sheet-list"]');
+  await expect(sheet).toContainText(/places? in this area/, { timeout: 15_000 });
+  const box = await sheet.boundingBox();
+  expect(box!.width).toBeLessThanOrEqual(390);
+  await sheet.click();
+  await expect(page.locator('#map-sheet-list').getByRole('link').first()).toBeVisible();
 });

@@ -58,7 +58,7 @@ export function ReviewForm({ locationId, dimensions, photoCategories, initial, r
   const words = body.trim().length;
   return (
     <form noValidate onSubmit={submit} className="max-w-2xl space-y-7">
-      {repeatVisit ? <p className="border-l-2 border-line-strong pl-3 text-sm text-ink-soft">You’ve reviewed this place before. A new review records another visit — only your latest review counts towards the overall rating.</p> : null}
+      {repeatVisit ? <p className="rounded-control bg-sunken px-3.5 py-2.5 text-sm text-ink-soft">You’ve reviewed this place before. A new review records another visit; only your latest review counts towards the overall rating.</p> : null}
       <RatingInput name="rating" label="Overall" value={rating} onChange={setRating} error={errors.rating} />
       <Field label="Your review" htmlFor="body" error={errors.body} hint="What was it like? What did you order or do, and would you tell a friend to go? At least 40 characters.">
         <Textarea id="body" value={body} onChange={(e) => setBody(e.target.value)} maxLength={4000} className="min-h-44" aria-invalid={!!errors.body} />

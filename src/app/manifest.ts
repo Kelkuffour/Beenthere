@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'See places before you go — photos, reviews and spending from people who have been there.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#f6f2eb',
-    theme_color: '#f6f2eb',
+    background_color: '#ffffff',
+    theme_color: '#ffffff',
     icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' }, { src: '/apple-icon', sizes: '180x180', type: 'image/png' }],
   };
 }

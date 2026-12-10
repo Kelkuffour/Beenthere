@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { compressImage, uploadWithProgress } from './compress';
-import { IconCamera, IconClose, IconUpload } from '../icons';
+import { IconArrowLeft, IconArrowRight, IconCamera, IconCheck, IconClose, IconImage, IconUpload } from '../icons';
+import { buttonClass } from '../ui/button';
 
 export interface UploadedPhoto {
   localId: string;
@@ -21,7 +22,7 @@ const MAX_FILES = 10;
 
 /**
  * Multi-photo picker: drag-and-drop on desktop, gallery and camera on mobile,
- * previews, per-photo progress, retry, category and caption.
+ * previews, per-photo progress, retry, reordering, category and caption.
  */
 export function PhotoUploader({
   value, onChange, categories, defaultCategory = 'other', max = MAX_FILES, label = 'Photos',
@@ -34,6 +35,7 @@ export function PhotoUploader({
   label?: string;
 }) {
   const [dragging, setDragging] = useState(false);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
   const urls = useRef(new Set<string>());
@@ -69,23 +71,27 @@ export function PhotoUploader({
     (async () => { for (const it of items) await process(it); })();
   };
 
+  const move = (from: number, to: number) => {
+    if (to < 0 || to >= value.length || from === to) return;
+    onChange((prev) => { const next = [...prev]; const [it] = next.splice(from, 1); next.splice(to, 0, it!); return next; });
+  };
+
   return (
     <div>
       <div
-        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+        onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDragging(true); } }}
         onDragLeave={() => setDragging(false)}
         onDrop={(e) => { e.preventDefault(); setDragging(false); if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files); }}
-        className={cn('rounded-sm border border-dashed px-5 py-8 text-center transition-colors', dragging ? 'border-laterite bg-laterite-wash' : 'border-line-strong bg-paper-raised')}
+        className={cn('rounded-panel border-2 border-dashed px-5 py-8 text-center transition-colors duration-200', dragging ? 'border-accent bg-accent-wash' : 'border-line bg-surface')}
       >
-        <p className="font-display text-xl">{label}</p>
-        <p className="meta mt-1">JPEG, PNG, WebP or iPhone photos · up to {max} · location data is removed before upload</p>
-        <div className="mt-4 flex flex-wrap justify-center gap-2">
-          <button type="button" onClick={() => fileInput.current?.click()} disabled={value.length >= max}
-            className="press inline-flex h-11 items-center gap-2 rounded-xs bg-ink px-4 text-sm font-medium text-paper disabled:opacity-50">
-            <IconUpload size={18} /> Choose photos
+        <span className={cn('mx-auto grid size-12 place-items-center rounded-full bg-sunken text-ink transition-transform duration-200', dragging && 'scale-110')}><IconImage size={22} /></span>
+        <p className="mt-3 font-medium">{label}</p>
+        <p className="meta mx-auto mt-1 max-w-sm">JPEG, PNG, WebP or iPhone photos, up to {max}. Location data is removed before upload.</p>
+        <div className="mt-5 flex flex-wrap justify-center gap-2">
+          <button type="button" onClick={() => fileInput.current?.click()} disabled={value.length >= max} className={buttonClass('primary')}>
+            <IconUpload size={18} /> Choose from gallery
           </button>
-          <button type="button" onClick={() => cameraInput.current?.click()} disabled={value.length >= max}
-            className="press inline-flex h-11 items-center gap-2 rounded-xs border border-ink/70 px-4 text-sm font-medium disabled:opacity-50 md:hidden">
+          <button type="button" onClick={() => cameraInput.current?.click()} disabled={value.length >= max} className={buttonClass('secondary', 'md', 'md:hidden')}>
             <IconCamera size={18} /> Take a photo
           </button>
         </div>
@@ -97,47 +103,56 @@ export function PhotoUploader({
       </div>
 
       {value.length > 0 ? (
-        <ul className="mt-4 space-y-4" aria-label="Selected photos">
-          {value.map((p, i) => (
-            <li key={p.localId} className="grid grid-cols-[96px_1fr] gap-4 border-b border-line pb-4 sm:grid-cols-[128px_1fr]">
-              <div className="relative">
-                <img src={p.previewUrl} alt={`Selected photo ${i + 1}`} className="aspect-square w-full rounded-sm object-cover" />
-                {p.status !== 'done' && p.status !== 'error' ? (
-                  <div className="absolute inset-x-1.5 bottom-1.5 h-1 overflow-hidden rounded-full bg-white/70" role="progressbar" aria-label={`Uploading photo ${i + 1}`}
-                    aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p.progress * 100)}>
-                    <div className="h-full bg-laterite transition-[width]" style={{ width: `${Math.max(5, p.progress * 100)}%` }} />
-                  </div>
-                ) : null}
-              </div>
-              <div className="flex min-w-0 flex-col gap-2">
-                <div className="flex items-start justify-between gap-2">
-                  <p className={cn('text-xs', p.status === 'error' ? 'text-danger' : 'text-ink-muted')} aria-live="polite">
+        <>
+          <p className="meta mt-5">{value.length} of {max} · The first photo leads your post. Drag, or use the arrows, to reorder.</p>
+          <ul className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3" aria-label="Selected photos">
+            {value.map((p, i) => (
+              <li key={p.localId} draggable
+                onDragStart={(e) => { setDragIndex(i); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); }}
+                onDragOver={(e) => { if (dragIndex !== null) { e.preventDefault(); e.stopPropagation(); } }}
+                onDrop={(e) => { if (dragIndex === null) return; e.preventDefault(); e.stopPropagation(); move(dragIndex, i); setDragIndex(null); }}
+                onDragEnd={() => setDragIndex(null)}
+                className={cn('reveal flex flex-col gap-2 transition-opacity', dragIndex === i && 'opacity-40')}>
+                <div className="relative">
+                  <img src={p.previewUrl} alt={`Selected photo ${i + 1}`} className="aspect-square w-full cursor-grab rounded-photo bg-sunken object-cover active:cursor-grabbing" />
+                  {i === 0 ? <span className="absolute top-2 left-2 rounded-[5px] bg-surface px-1.5 py-0.5 text-[11px] font-medium">Cover</span> : null}
+                  <button type="button" aria-label={`Remove photo ${i + 1}`} onClick={() => onChange((prev) => prev.filter((x) => x.localId !== p.localId))}
+                    className="press absolute top-1.5 right-1.5 grid size-9 place-items-center rounded-full bg-surface text-ink shadow-float hover:bg-sunken">
+                    <IconClose size={16} />
+                  </button>
+                  {p.status !== 'done' && p.status !== 'error' ? (
+                    <div className="absolute inset-x-2 bottom-2 h-1.5 overflow-hidden rounded-full bg-white/80" role="progressbar" aria-label={`Uploading photo ${i + 1}`}
+                      aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p.progress * 100)}>
+                      <div className="h-full bg-accent transition-[width] duration-200" style={{ width: `${Math.max(5, p.progress * 100)}%` }} />
+                    </div>
+                  ) : null}
+                </div>
+                <div className="flex items-center justify-between gap-1">
+                  <p className={cn('flex items-center gap-1 text-xs', p.status === 'error' ? 'text-danger' : p.status === 'done' ? 'text-accent' : 'text-ink-muted')} aria-live="polite">
                     {p.status === 'compressing' && 'Preparing…'}
                     {p.status === 'uploading' && `Uploading ${Math.round(p.progress * 100)}%`}
-                    {p.status === 'done' && 'Uploaded'}
+                    {p.status === 'done' && <><IconCheck size={14} />Uploaded</>}
                     {p.status === 'error' && p.error}
                   </p>
-                  <div className="flex gap-1">
-                    {p.status === 'error' ? <button type="button" className="link text-xs" onClick={() => process(p)}>Retry</button> : null}
-                    <button type="button" aria-label={`Remove photo ${i + 1}`} className="rounded-xs p-1 text-ink-muted hover:bg-paper-sunk hover:text-ink"
-                      onClick={() => onChange((prev) => prev.filter((x) => x.localId !== p.localId))}>
-                      <IconClose size={16} />
-                    </button>
-                  </div>
+                  <span className="flex shrink-0">
+                    {p.status === 'error' ? <button type="button" className="link mr-1 text-xs" onClick={() => process(p)}>Retry</button> : null}
+                    <button type="button" aria-label={`Move photo ${i + 1} earlier`} disabled={i === 0} onClick={() => move(i, i - 1)} className="grid size-9 place-items-center rounded-control text-ink-muted hover:bg-sunken hover:text-ink disabled:opacity-30"><IconArrowLeft size={16} /></button>
+                    <button type="button" aria-label={`Move photo ${i + 1} later`} disabled={i === value.length - 1} onClick={() => move(i, i + 1)} className="grid size-9 place-items-center rounded-control text-ink-muted hover:bg-sunken hover:text-ink disabled:opacity-30"><IconArrowRight size={16} /></button>
+                  </span>
                 </div>
                 <label className="sr-only" htmlFor={`cat-${p.localId}`}>What does photo {i + 1} show?</label>
                 <select id={`cat-${p.localId}`} value={p.category} onChange={(e) => update(p.localId, { category: e.target.value })}
-                  className="h-9 rounded-xs border border-line-strong bg-paper-raised px-2 text-sm">
+                  className="h-10 w-full rounded-control border border-line-strong bg-surface px-2 text-sm">
                   {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
                 </select>
                 <label className="sr-only" htmlFor={`cap-${p.localId}`}>Caption for photo {i + 1}</label>
-                <input id={`cap-${p.localId}`} value={p.caption} maxLength={300} placeholder="Caption (optional)"
+                <input id={`cap-${p.localId}`} value={p.caption} maxLength={300} placeholder="Add a caption"
                   onChange={(e) => update(p.localId, { caption: e.target.value })}
-                  className="h-9 rounded-xs border border-line-strong bg-paper-raised px-2 text-sm" />
-              </div>
-            </li>
-          ))}
-        </ul>
+                  className="h-10 w-full rounded-control border border-line-strong bg-surface px-2.5 text-base md:text-sm" />
+              </li>
+            ))}
+          </ul>
+        </>
       ) : null}
     </div>
   );

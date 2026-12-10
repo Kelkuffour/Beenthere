@@ -20,7 +20,7 @@ export default async function AppealsQueue({ searchParams }: { searchParams: Pro
             <li key={a.id} className="space-y-2 py-5 text-sm">
               <p><strong>@{a.username}</strong> · {when(a.created_at)}{a.action ? ` · appealing “${a.action}” on ${a.target_type}` : ' · general appeal'}</p>
               {a.reason ? <p><span className="meta">Original reason:</span> {a.reason}</p> : null}
-              <blockquote className="border-l-2 border-line pl-3 text-ink-soft">{a.message}</blockquote>
+              <blockquote className="rounded-control bg-sunken px-3 py-2 text-ink-soft">{a.message}</blockquote>
               <ModForm action={appealDecisionAction}>
                 <Hidden name="appealId" value={a.id} /><ModNote placeholder="Decision note (shown to the person)" required />
                 <ModButton name="status" value="upheld">Uphold</ModButton>

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { getViewer } from '@/server/auth/viewer';
@@ -9,13 +8,13 @@ import { asViewer } from '@/server/db/client';
 import { queryPublicCollections } from '@/server/services/discovery';
 import { firstParam } from '@/lib/validation/discovery';
 import { formatMonthYear } from '@/lib/domain/dates';
-import { Avatar, EmptyState } from '@/components/ui/misc';
+import { Avatar, EmptyState, Tabs } from '@/components/ui/misc';
 import { FollowButton } from '@/components/post/actions';
-import { PostCard } from '@/components/post/post-card';
-import { PlaceRowSection, CollectionTiles } from '@/components/place/sections';
+import { FeedCard } from '@/components/post/post-card';
+import { PlaceCard } from '@/components/place/place-cards';
+import { CollectionTiles } from '@/components/place/sections';
 import { Pager } from '@/components/ui/pager';
 import { ButtonLink } from '@/components/ui/button';
-import { cn } from '@/lib/cn';
 
 type Props = { params: Promise<{ username: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -57,65 +56,69 @@ export default async function ProfilePage({ params, searchParams }: Props) {
     tab === 'collections' ? asViewer(viewer?.id ?? null, (tx) => queryPublicCollections(tx, { limit: 40, userId: profile.id, includePrivateOf: profile.isOwn ? profile.id : null, minItems: 0 })) : null,
   ]);
 
-  const stat = (n: number, label: string) => (
-    <div><dt className="meta">{label}</dt><dd className="font-display text-2xl tabular-nums">{n.toLocaleString()}</dd></div>
-  );
+  const facts = [
+    profile.stats.photos ? `${profile.stats.photos.toLocaleString()} photo${profile.stats.photos === 1 ? '' : 's'}` : null,
+    profile.stats.reviews ? `${profile.stats.reviews.toLocaleString()} review${profile.stats.reviews === 1 ? '' : 's'}` : null,
+    showVisits && profile.stats.visited ? `been to ${profile.stats.visited.toLocaleString()} place${profile.stats.visited === 1 ? '' : 's'}` : null,
+    profile.stats.helpful ? `found helpful ${profile.stats.helpful.toLocaleString()} time${profile.stats.helpful === 1 ? '' : 's'}` : null,
+  ].filter(Boolean);
+  const base = `/u/${profile.username}`;
+  const grid = 'grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4';
 
   return (
-    <div className="wrap py-8 md:py-12">
-      <header className="grid gap-6 md:grid-cols-[auto_1fr_auto] md:items-start">
-        <Avatar name={name} avatarKey={profile.avatarKey} size={96} />
-        <div>
-          <h1 className="display-lg">{name}</h1>
-          <p className="meta mt-1">@{profile.username}{profile.homeCity ? ` · ${profile.homeCity}` : ''} · joined {formatMonthYear(profile.joinedAt)}</p>
-          {profile.bio ? <p className="mt-3 max-w-[55ch] text-ink-soft">{profile.bio}</p> : null}
+    <div className="wrap py-8 md:py-14">
+      <header className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="flex items-center gap-5">
+          <Avatar name={name} avatarKey={profile.avatarKey} size={88} />
+          <div className="min-w-0">
+            <h1 className="display-lg">{name}</h1>
+            <p className="meta mt-1">@{profile.username}{profile.homeCity ? ` · ${profile.homeCity}` : ''} · Exploring since {formatMonthYear(profile.joinedAt)}</p>
+          </div>
         </div>
-        <div className="flex gap-3">
+        <div className="flex gap-2">
           {profile.isOwn ? <ButtonLink href="/settings" variant="secondary" size="sm">Edit profile</ButtonLink>
             : <FollowButton username={profile.username} initial={profile.viewerFollows} signedIn={Boolean(viewer)} />}
         </div>
       </header>
-
-      <dl className="mt-8 grid grid-cols-3 gap-y-5 border-y border-line py-5 sm:grid-cols-6">
-        {stat(profile.stats.discovered, 'Places added')}
-        {stat(profile.stats.photos, 'Photos')}
-        {stat(profile.stats.reviews, 'Reviews')}
-        {showVisits ? stat(profile.stats.visited, 'Been to') : <div><dt className="meta">Been to</dt><dd className="pt-2 text-sm text-ink-muted">Private</dd></div>}
-        {stat(profile.stats.helpful, 'Found helpful')}
-        {stat(profile.stats.followers, 'Followers')}
-      </dl>
-
+      {profile.bio ? <p className="mt-6 max-w-[60ch] text-lg leading-relaxed text-ink-soft">{profile.bio}</p> : null}
+      <p className="mt-4 text-sm text-ink-muted">
+        {facts.length ? <span className="text-ink">{facts.join(' · ')}</span> : 'No visits shared yet'}
+        <span> · {profile.stats.followers.toLocaleString()} follower{profile.stats.followers === 1 ? '' : 's'}</span>
+      </p>
       {profile.achievements.length ? (
-        <section aria-label="Recognition" className="mt-6">
-          <ul className="flex flex-wrap gap-x-8 gap-y-3">
-            {profile.achievements.map((a) => (
-              <li key={a.key} className="max-w-xs"><p className="font-display text-lg italic text-laterite-deep">{a.title}</p><p className="meta">{a.detail}</p></li>
-            ))}
-          </ul>
-        </section>
+        <ul aria-label="Recognition" className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+          {profile.achievements.map((a) => (
+            <li key={a.key} title={a.detail} className="text-accent-deep">{a.title}<span className="sr-only">: {a.detail}</span></li>
+          ))}
+        </ul>
       ) : null}
 
-      <nav aria-label="Profile sections" className="mt-10 flex gap-6 overflow-x-auto border-b border-line">
-        {TABS.map((t) => (t === 'visited' && !showVisits) ? null : (
-          <Link key={t} href={t === 'posts' ? `/u/${profile.username}` : `/u/${profile.username}?tab=${t}`} aria-current={tab === t ? 'page' : undefined}
-            className={cn('-mb-px shrink-0 border-b-2 pb-3 text-sm capitalize', tab === t ? 'border-ink font-medium' : 'border-transparent text-ink-soft hover:text-ink')}>
-            {t === 'posts' ? 'Visits' : t === 'visited' ? 'Been to' : t === 'discovered' ? 'Places added' : 'Collections'}
-          </Link>
-        ))}
-      </nav>
+      <Tabs className="mt-10" label="Profile sections" items={[
+        { href: base, label: 'Journal', active: tab === 'posts', },
+        { href: `${base}?tab=discovered`, label: 'Places discovered', active: tab === 'discovered', count: profile.stats.discovered },
+        ...(showVisits ? [{ href: `${base}?tab=visited`, label: 'Been to', active: tab === 'visited', count: profile.stats.visited }] : []),
+        { href: `${base}?tab=collections`, label: 'Collections', active: tab === 'collections' },
+      ]} />
 
       <div className="mt-8">
         {posts ? (
           posts.items.length ? (
-            <div className="mx-auto max-w-2xl divide-y divide-line">
-              {posts.items.map((p) => <div key={p.id} className="py-7 first:pt-0"><PostCard post={p} signedIn={Boolean(viewer)} /></div>)}
-              <Pager basePath={`/u/${profile.username}`} params={{}} nextCursor={posts.nextCursor} isFirst={!cursor} label="Older visits" />
-            </div>
-          ) : <EmptyState title="No visits shared yet" />
+            <>
+              <div className="masonry-feed">
+                {posts.items.map((p) => <FeedCard key={p.id} post={p} signedIn={Boolean(viewer)} />)}
+              </div>
+              <Pager basePath={base} params={{}} nextCursor={posts.nextCursor} isFirst={!cursor} label="Older visits" />
+            </>
+          ) : <EmptyState title={profile.isOwn ? 'Places you’ve been will show up here.' : 'No visits shared yet.'}
+              action={profile.isOwn ? <ButtonLink href="/contribute" variant="accent">Share your first visit</ButtonLink> : undefined} />
         ) : null}
-        {places && tab === 'discovered' ? (places.discovered.length ? <PlaceRowSection places={places.discovered} /> : <EmptyState title="No places added yet" />) : null}
-        {places && tab === 'visited' ? (showVisits && places.visited.length ? <PlaceRowSection places={places.visited} /> : <EmptyState title="Nothing here yet" />) : null}
-        {collections ? (collections.length ? <CollectionTiles collections={collections} /> : <EmptyState title="No public collections" />) : null}
+        {places && tab === 'discovered' ? (places.discovered.length
+          ? <div className={grid}>{places.discovered.map((pl) => <PlaceCard key={pl.id} place={pl} aspect="4/5" note={<span className="meta">First discovered by {profile.isOwn ? 'you' : name}</span>} />)}</div>
+          : <EmptyState title={profile.isOwn ? 'Be the first to discover a place.' : 'No places discovered yet.'} action={profile.isOwn ? <ButtonLink href="/contribute" variant="secondary">Add a place</ButtonLink> : undefined} />) : null}
+        {places && tab === 'visited' ? (showVisits && places.visited.length
+          ? <div className={grid}>{places.visited.map((pl) => <PlaceCard key={pl.id} place={pl} aspect="1/1" />)}</div>
+          : <EmptyState title="Nothing here yet." />) : null}
+        {collections ? (collections.length ? <CollectionTiles collections={collections} /> : <EmptyState title={profile.isOwn ? 'No collections yet.' : 'No public collections.'} action={profile.isOwn ? <ButtonLink href="/saved" variant="secondary">Go to Saved</ButtonLink> : undefined} />) : null}
       </div>
     </div>
   );

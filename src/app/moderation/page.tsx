@@ -24,7 +24,7 @@ export default async function ReportsQueue({ searchParams }: { searchParams: Pro
                 <p className="text-sm"><strong>{REPORT_REASONS[r.reason as keyof typeof REPORT_REASONS] ?? r.reason}</strong> · {r.target_type} · {when(r.created_at)}</p>
                 <p className="text-sm">{r.target_link ? <Link className="link" href={r.target_link} target="_blank">{r.target_label ?? 'View'}</Link> : <span className="text-ink-muted">Target no longer available</span>}</p>
                 {r.photo_key ? <img src={mediaUrl(r.photo_key, 480)} alt="Reported photo" className="mt-2 max-h-48 w-auto" /> : null}
-                {r.body ? <blockquote className="border-l-2 border-line pl-3 text-sm text-ink-soft">{r.body.slice(0, 600)}</blockquote> : null}
+                {r.body ? <blockquote className="rounded-control bg-sunken px-3 py-2 text-sm text-ink-soft">{r.body.slice(0, 600)}</blockquote> : null}
                 {r.details ? <p className="text-sm"><span className="meta">Reporter says:</span> {r.details}</p> : null}
                 {r.duplicate_of_slug ? <p className="text-sm">Claimed duplicate of <Link className="link" href={`/places/${r.duplicate_of_slug}`}>{r.duplicate_of_slug}</Link> — merge from the Duplicates tab.</p> : null}
                 <p className="meta">From {r.reporter ? `@${r.reporter}` : r.contact_email ? `anonymous (${r.contact_email})` : 'anonymous'}</p>

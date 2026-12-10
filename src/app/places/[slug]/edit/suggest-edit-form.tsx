@@ -70,7 +70,7 @@ export function SuggestEditForm({ current, categories, facilities }: { current: 
   if (done) {
     return (
       <div className="max-w-xl space-y-4">
-        <Notice tone="success">Thanks — a moderator will check your suggestion. Changes appear once they’re approved.</Notice>
+        <Notice tone="success">Thanks. A moderator will check your suggestion. Changes appear once they’re approved.</Notice>
         <Link className="link" href={`/places/${current.slug}`}>Back to {current.name}</Link>
       </div>
     );

@@ -107,7 +107,7 @@ export function DeleteAccount({ username }: { username: string }) {
     }}>
       <p className="text-sm text-ink-soft">
         This permanently deletes your account, profile, photos, reviews, saved places and collections. Places you added stay on BeenThere
-        (without your name) so others’ photos and reviews aren’t lost. This can’t be undone — download your data first if you want a copy.
+        (without your name) so others’ photos and reviews aren’t lost. This can’t be undone, so download your data first if you want a copy.
       </p>
       <Field label={<>Type <strong>{username}</strong> to confirm</>} htmlFor="confirm-delete">
         <Input id="confirm-delete" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" className="max-w-64" />

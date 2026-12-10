@@ -1,36 +1,29 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getViewer } from '@/server/auth/viewer';
-import { IconArrowRight, IconCamera, IconPen, IconPlus } from '@/components/icons';
+import { PlaceFinder } from '@/components/contribute/place-finder';
 
 export const metadata: Metadata = { title: 'Contribute', robots: { index: false } };
 
-export default async function ContributePage() {
+const STEPS = ['Find the place', 'Add photos', 'Share your experience'];
+
+export default async function ContributePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
   const viewer = await getViewer();
-  const items = [
-    { href: '/places/new', icon: IconPlus, title: 'Add a place', body: 'Somewhere that isn’t on BeenThere yet. You’ll need one photo you took and a pin on the map.' },
-    { href: '/search?intent=photos', icon: IconCamera, title: 'Add photos to a place', body: 'Find the place, then share recent photos from your visit.' },
-    { href: '/search?intent=review', icon: IconPen, title: 'Review a place you visited', body: 'Rate it, say what it was like and — if you like — what you spent.' },
-  ];
+  const q = typeof sp.q === 'string' ? sp.q.slice(0, 80) : '';
   return (
-    <div className="wrap max-w-3xl py-8 md:py-14">
-      <h1 className="display-lg">Share what you found</h1>
-      <p className="mt-3 text-ink-soft">Everything here comes from people who went. Contributions are credited to you; nobody owns a place.</p>
-      <ul className="mt-10 border-t border-line">
-        {items.map(({ href, icon: Icon, title, body }) => (
-          <li key={href} className="border-b border-line">
-            <Link href={viewer || href.startsWith('/search') ? href : `/login?next=${encodeURIComponent(href)}`} className="group flex items-start gap-5 py-6">
-              <Icon size={26} className="mt-1 shrink-0 text-laterite" />
-              <span className="flex-1">
-                <span className="font-display text-2xl group-hover:text-laterite-deep">{title}</span>
-                <span className="mt-1 block text-ink-soft">{body}</span>
-              </span>
-              <IconArrowRight className="mt-2 shrink-0 text-ink-muted transition-transform group-hover:translate-x-1" />
-            </Link>
+    <div className="wrap-narrow py-8 md:py-14">
+      <h1 className="display-lg">Found a place worth sharing?</h1>
+      <p className="mt-2 text-ink-muted">Add your photos and what it was like. Everything is credited to you; nobody owns a place.</p>
+      <ol className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm" aria-label="Steps">
+        {STEPS.map((s, i) => (
+          <li key={s} className={i === 0 ? 'flex items-center gap-2 font-medium text-ink' : 'flex items-center gap-2 text-ink-muted'} aria-current={i === 0 ? 'step' : undefined}>
+            <span className={i === 0 ? 'grid size-6 place-items-center rounded-full bg-ink text-xs text-canvas' : 'grid size-6 place-items-center rounded-full border border-line-strong text-xs'}>{i + 1}</span>{s}
           </li>
         ))}
-      </ul>
-      <p className="mt-8 text-sm text-ink-soft">Before you post, have a look at the <Link className="link" href="/guidelines">community guidelines</Link>. Original photos only, real visits only.</p>
+      </ol>
+      <div className="mt-10"><PlaceFinder signedIn={Boolean(viewer)} initial={q} /></div>
+      <p className="mt-10 text-sm text-ink-muted">Original photos and real visits only. Have a look at the <Link className="link" href="/guidelines">community guidelines</Link>.</p>
     </div>
   );
 }

@@ -47,7 +47,7 @@ export function ReportForm({ targetType, targetId, signedIn }: { targetType: Rep
         <div className="space-y-2">
           {BY_TARGET[targetType].map((r) => (
             <label key={r} className="flex cursor-pointer items-center gap-3 text-sm">
-              <input type="radio" name="reason" value={r} checked={reason === r} onChange={() => setReason(r)} className="size-4 accent-laterite" />
+              <input type="radio" name="reason" value={r} checked={reason === r} onChange={() => setReason(r)} className="size-4 accent-accent" />
               {REPORT_REASONS[r]}
             </label>
           ))}

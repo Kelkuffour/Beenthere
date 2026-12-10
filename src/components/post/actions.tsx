@@ -12,7 +12,8 @@ function useSignInRedirect() {
   return () => router.push(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
 }
 
-const actionBtn = 'press inline-flex h-9 items-center gap-1.5 rounded-xs px-2 text-xs font-medium text-ink-soft transition-colors hover:bg-paper-sunk hover:text-ink disabled:opacity-60';
+const actionBtn = 'press pop inline-flex h-11 items-center gap-1.5 rounded-control px-2.5 text-sm text-ink-muted hover:bg-sunken hover:text-ink disabled:opacity-60 md:h-9';
+const outlineBtn = 'press pop inline-flex h-11 items-center gap-2 rounded-control border px-4 text-sm font-medium';
 
 export function HelpfulButton({ postId, photoId, initial, count, signedIn, disabled }: { postId?: string; photoId?: string; initial: boolean; count: number; signedIn: boolean; disabled?: boolean }) {
   const [state, setState] = useState({ on: initial, count });
@@ -24,7 +25,7 @@ export function HelpfulButton({ postId, photoId, initial, count, signedIn, disab
     <span className="inline-flex items-center">
       <button
         type="button"
-        className={cn(actionBtn, optimistic.on && 'text-laterite-deep')}
+        className={cn(actionBtn, optimistic.on && 'text-accent')}
         aria-pressed={optimistic.on}
         disabled={disabled}
         title={disabled ? 'You can’t mark your own contribution as helpful' : undefined}
@@ -40,7 +41,7 @@ export function HelpfulButton({ postId, photoId, initial, count, signedIn, disab
         }}
       >
         <IconThumb size={18} filled={optimistic.on} />
-        Helpful{optimistic.count > 0 ? <span className="tabular-nums">· {optimistic.count}</span> : null}
+        Helpful{optimistic.count > 0 ? <span className="tabular">{optimistic.count}</span> : null}
         <span className="sr-only">{pending ? ' (saving)' : ''}</span>
       </button>
       {error ? <span role="alert" className="ml-2 text-xs text-danger">{error}</span> : null}
@@ -48,18 +49,20 @@ export function HelpfulButton({ postId, photoId, initial, count, signedIn, disab
   );
 }
 
-export function SaveButton({ locationId, initial, signedIn, variant = 'action' }: { locationId: string; initial: boolean; signedIn: boolean; variant?: 'action' | 'button' }) {
+export function SaveButton({ locationId, initial, signedIn, variant = 'action', placeName }: { locationId: string; initial: boolean; signedIn: boolean; variant?: 'action' | 'button' | 'icon'; placeName?: string }) {
   const [saved, setSaved] = useState(initial);
   const [optimistic, setOptimistic] = useOptimistic(saved);
   const [, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const toSignIn = useSignInRedirect();
   const cls = variant === 'button'
-    ? cn('press inline-flex h-11 items-center gap-2 rounded-xs border px-4 text-sm font-medium transition-colors', optimistic ? 'border-ink bg-ink text-paper' : 'border-ink/80 hover:bg-paper-sunk')
-    : cn(actionBtn, optimistic && 'text-ink');
+    ? cn(outlineBtn, optimistic ? 'border-accent bg-accent-wash text-accent-deep' : 'border-line-strong bg-surface hover:border-ink hover:bg-sunken')
+    : variant === 'icon'
+      ? cn('press pop grid size-11 place-items-center rounded-control', optimistic ? 'text-accent' : 'text-ink-muted hover:bg-sunken hover:text-ink')
+      : cn(actionBtn, optimistic && 'text-accent');
   return (
     <>
-      <button type="button" aria-pressed={optimistic} className={cls}
+      <button type="button" aria-pressed={optimistic} className={cls} aria-label={variant === 'icon' ? `${optimistic ? 'Saved' : 'Save'}${placeName ? ` ${placeName}` : ''}` : undefined}
         onClick={() => {
           if (!signedIn) return toSignIn();
           start(async () => {
@@ -68,8 +71,8 @@ export function SaveButton({ locationId, initial, signedIn, variant = 'action' }
             if (r.ok) { setSaved(r.data.saved); setError(null); } else setError(r.error);
           });
         }}>
-        <IconBookmark size={18} filled={optimistic} />
-        {optimistic ? 'Saved' : 'Save'}
+        <IconBookmark size={variant === 'icon' ? 20 : 18} filled={optimistic} />
+        {variant === 'icon' ? null : optimistic ? 'Saved' : 'Save'}
       </button>
       {error ? <span role="alert" className="text-xs text-danger">{error}</span> : null}
     </>
@@ -79,7 +82,7 @@ export function SaveButton({ locationId, initial, signedIn, variant = 'action' }
 export function ShareButton({ path, title, variant = 'action' }: { path: string; title: string; variant?: 'action' | 'button' }) {
   const [copied, setCopied] = useState(false);
   const cls = variant === 'button'
-    ? 'press inline-flex h-11 items-center gap-2 rounded-xs border border-ink/80 px-4 text-sm font-medium hover:bg-paper-sunk'
+    ? cn(outlineBtn, 'border-line-strong bg-surface hover:border-ink hover:bg-sunken')
     : actionBtn;
   return (
     <button type="button" className={cls}
@@ -106,7 +109,7 @@ export function FollowButton({ username, initial, signedIn }: { username: string
   return (
     <span className="inline-flex flex-col">
       <button type="button" disabled={pending} aria-pressed={following}
-        className={cn('press h-10 rounded-xs px-4 text-sm font-medium transition-colors', following ? 'border border-ink/70 text-ink hover:bg-paper-sunk' : 'bg-ink text-paper hover:bg-ink-soft')}
+        className={cn('press h-10 rounded-control px-4 text-sm font-medium', following ? 'border border-line-strong bg-surface text-ink hover:border-ink' : 'bg-ink text-canvas hover:bg-ink-soft')}
         onClick={() => {
           if (!signedIn) return toSignIn();
           start(async () => {
@@ -129,8 +132,7 @@ export function BeenThereButton({ locationId, visitedOn, signedIn }: { locationI
   return (
     <span className="inline-flex flex-col">
       <button type="button" disabled={pending} aria-pressed={!!visited}
-        className={cn('press inline-flex h-11 items-center gap-2 rounded-xs border px-4 text-sm font-medium transition-colors',
-          visited ? 'border-moss bg-moss text-white' : 'border-ink/80 hover:bg-paper-sunk')}
+        className={cn(outlineBtn, visited ? 'border-accent bg-accent-wash text-accent-deep' : 'border-line-strong bg-surface hover:border-ink hover:bg-sunken')}
         onClick={() => {
           if (!signedIn) return toSignIn();
           start(async () => {

@@ -1,62 +1,72 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------------
-   BeenThere "Field Notes" design tokens — see docs/05-design-system.md
+   BeenThere design tokens. DESIGN.md (project root) is the source of truth;
+   change a value there first, then here. Components use these tokens only.
    ------------------------------------------------------------------------ */
 @theme {
-  --color-paper: #f6f2eb;
-  --color-paper-sunk: #ede7dc;
-  --color-paper-raised: #fffdf9;
-  --color-ink: #1d1b18;
-  --color-ink-soft: #4a453e;
-  --color-ink-muted: #6b645b;
-  --color-line: #ddd5c8;
-  --color-line-strong: #c9bfae;
-  --color-laterite: #b0431b;
-  --color-laterite-deep: #8e3413;
-  --color-laterite-wash: #f4e3d8;
-  --color-moss: #3d6a47;
+  /* Colour */
+  --color-canvas: #ffffff;        /* page background: plain white */
+  --color-surface: #ffffff;       /* raised surfaces, inputs, sheets */
+  --color-sunken: #f1f0eb;        /* photo placeholders, skeletons, hover wash */
+  --color-ink: #191919;           /* primary text, primary buttons */
+  --color-ink-soft: #3b3b38;      /* long-form body copy */
+  --color-ink-muted: #6b6b67;     /* secondary text (brief #73736f, darkened for 4.5:1 on canvas) */
+  --color-line: #e5e5e0;          /* dividers, card outlines */
+  --color-line-strong: #8f8f8a;   /* form control borders (3:1 against surface) */
+  --color-accent: #315c45;        /* used sparingly: saved state, contribute, focus, link hover */
+  --color-accent-deep: #244634;
+  --color-accent-wash: #e7eee9;
   --color-danger: #a3292b;
-  --color-success: #3d6a47;
+  --color-success: #315c45;
   --color-warning: #8a5a0b;
+  --color-night: #111110;         /* fullscreen photo viewer */
 
-  --font-display: "Newsreader Variable", "Iowan Old Style", Georgia, serif;
-  --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-
+  /* Type: one family */
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1.35;
   --text-xs: 0.8125rem;
-  --text-sm: 0.9375rem;
-  --text-base: 1.0625rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1rem;
+  --text-base--line-height: 1.55;
 
-  --radius-xs: 2px;
-  --radius-sm: 4px;
+  /* Shape */
+  --radius-control: 8px;          /* buttons, inputs, chips */
+  --radius-photo: 10px;           /* photographs */
+  --radius-panel: 14px;           /* sheets, dialogs, grouped containers */
 
-  --shadow-float: 0 1px 2px rgb(29 27 24 / 0.06), 0 12px 32px -8px rgb(29 27 24 / 0.22);
+  /* Elevation: flat by default, shadow only for things that float */
+  --shadow-float: 0 1px 2px rgb(25 25 25 / 0.06), 0 10px 28px -8px rgb(25 25 25 / 0.2);
+  --shadow-sheet: 0 -6px 28px -10px rgb(25 25 25 / 0.22);
+
+  /* Motion */
   --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --breakpoint-xs: 26rem;
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --breakpoint-xs: 23.4375rem;    /* 375px */
 }
 
 @layer base {
   html {
-    background: var(--color-paper);
+    background: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-size: 15px;
+    font-size: 16px;
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
   }
-  @media (min-width: 768px) {
-    html { font-size: 16px; }
-  }
   body { min-height: 100dvh; }
-  ::selection { background: var(--color-laterite-wash); color: var(--color-ink); }
+  ::selection { background: var(--color-accent-wash); color: var(--color-ink); }
   :focus-visible {
-    outline: 2px solid var(--color-laterite);
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
-    border-radius: 2px;
+    border-radius: 4px;
   }
-  h1, h2, h3 { font-family: var(--font-display); font-optical-sizing: auto; letter-spacing: -0.012em; text-wrap: balance; }
+  h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
   p { text-wrap: pretty; }
   a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
   input, textarea, select, button { font: inherit; color: inherit; }
@@ -64,58 +74,100 @@
 }
 
 @layer components {
-  .wrap { width: 100%; max-width: 77.5rem; margin-inline: auto; padding-inline: 1.25rem; }
+  /* Containers: content tops out at 1440px with 20/32/48px gutters. */
+  .wrap { width: 100%; max-width: 90rem; margin-inline: auto; padding-inline: 1.25rem; }
   @media (min-width: 768px) { .wrap { padding-inline: 2rem; } }
+  @media (min-width: 1280px) { .wrap { padding-inline: 3rem; } }
+  .wrap-narrow { width: 100%; max-width: 45rem; margin-inline: auto; padding-inline: 1.25rem; }
+  @media (min-width: 768px) { .wrap-narrow { padding-inline: 2rem; } }
 
-  .display-xl { font-family: var(--font-display); font-size: clamp(2.25rem, 6vw, 3.75rem); line-height: 1.02; font-weight: 480; }
-  .display-lg { font-family: var(--font-display); font-size: clamp(1.875rem, 4.2vw, 3rem); line-height: 1.06; font-weight: 480; }
-  .display-md { font-family: var(--font-display); font-size: clamp(1.5rem, 3vw, 2.125rem); line-height: 1.12; font-weight: 500; }
-  .display-sm { font-family: var(--font-display); font-size: 1.375rem; line-height: 1.2; font-weight: 520; }
-  .meta { font-size: var(--text-xs); color: var(--color-ink-muted); }
-  .prose-bt { font-size: var(--text-base); line-height: 1.6; max-width: 68ch; color: var(--color-ink-soft); }
-  .prose-bt h2 { font-size: 1.5rem; margin-top: 2.5rem; margin-bottom: 0.75rem; color: var(--color-ink); }
-  .prose-bt h3 { font-size: 1.2rem; margin-top: 1.75rem; margin-bottom: 0.5rem; color: var(--color-ink); }
+  /* Type scale */
+  .display-xl { font-size: clamp(2.25rem, 5.2vw, 3.75rem); line-height: 1.02; font-weight: 600; letter-spacing: -0.04em; }
+  .display-lg { font-size: clamp(1.75rem, 3.6vw, 2.5rem); line-height: 1.08; font-weight: 600; letter-spacing: -0.032em; }
+  .display-md { font-size: clamp(1.25rem, 2.2vw, 1.625rem); line-height: 1.18; font-weight: 600; letter-spacing: -0.024em; }
+  .display-sm { font-size: 1.0625rem; line-height: 1.3; font-weight: 600; letter-spacing: -0.012em; }
+  .meta { font-size: var(--text-xs); line-height: 1.4; color: var(--color-ink-muted); }
+  .prose-bt { font-size: var(--text-base); line-height: 1.65; max-width: 66ch; color: var(--color-ink-soft); }
+  .prose-bt h2 { font-size: 1.25rem; margin-top: 2.5rem; margin-bottom: 0.75rem; color: var(--color-ink); }
+  .prose-bt h3 { font-size: 1.0625rem; margin-top: 1.75rem; margin-bottom: 0.5rem; color: var(--color-ink); }
   .prose-bt p, .prose-bt ul { margin-bottom: 1rem; }
   .prose-bt ul { list-style: disc; padding-left: 1.25rem; }
   .prose-bt li { margin-bottom: 0.35rem; }
-  .prose-bt a { color: var(--color-laterite-deep); text-decoration: underline; }
+  .prose-bt a { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-line-strong); }
+  .prose-bt a:hover { color: var(--color-accent); text-decoration-color: currentColor; }
 
-  /* Text link with the accent only on interaction */
-  .link { text-decoration: underline; text-decoration-color: var(--color-line-strong); }
-  .link:hover { color: var(--color-laterite-deep); text-decoration-color: currentColor; }
+  /* Inline text link: underline always visible, colour moves to the accent on hover */
+  .link { text-decoration: underline; text-decoration-color: var(--color-line-strong); transition: color 150ms, text-decoration-color 150ms; }
+  .link:hover { color: var(--color-accent); text-decoration-color: currentColor; }
 
-  .hairline { border-color: var(--color-line); }
-  .scroll-row { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  /* position: relative keeps absolutely positioned children (e.g. sr-only labels) inside the clip. */
+  .scroll-row { position: relative; display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
   .scroll-row::-webkit-scrollbar { display: none; }
   .scroll-row > * { scroll-snap-align: start; }
 
-  .photo-scrim { background: linear-gradient(to top, rgb(20 18 15 / 0.72), rgb(20 18 15 / 0) 60%); }
+  /* Masonry via CSS columns: children never break across columns */
+  .masonry { columns: 2; column-gap: 0.75rem; }
+  .masonry > * { break-inside: avoid; margin-bottom: 1.25rem; }
+  @media (min-width: 768px) { .masonry { columns: 3; column-gap: 1.25rem; } .masonry > * { margin-bottom: 1.75rem; } }
+  @media (min-width: 1280px) { .masonry { columns: 4; } }
+  .masonry-feed { columns: 1; column-gap: 1.5rem; }
+  .masonry-feed > * { break-inside: avoid; margin-bottom: 2rem; }
+  @media (min-width: 640px) { .masonry-feed { columns: 2; } }
+  @media (min-width: 1024px) { .masonry-feed { columns: 3; } }
 
-  .skeleton { background: var(--color-paper-sunk); position: relative; overflow: hidden; }
+  .skeleton { background: var(--color-sunken); position: relative; overflow: hidden; }
   .skeleton::after {
     content: ""; position: absolute; inset: 0;
-    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.5), transparent);
     transform: translateX(-100%); animation: bt-shimmer 1.4s infinite;
   }
   @keyframes bt-shimmer { to { transform: translateX(100%); } }
 
-  .fade-in-img { opacity: 0; transition: opacity 280ms var(--ease-out-soft); }
+  .fade-in-img { opacity: 0; transition: opacity 240ms var(--ease-out-soft), transform 400ms var(--ease-out-soft); }
   .fade-in-img[data-loaded="true"] { opacity: 1; }
 
-  .press { transition: transform 150ms var(--ease-out-soft); }
-  .press:active { transform: scale(0.98); }
+  /* Tactile press for anything tappable */
+  .press { transition: transform 150ms var(--ease-out-soft), background-color 150ms, color 150ms, border-color 150ms; }
+  .press:active { transform: scale(0.97); }
+
+  /* Photo hover: a slow, small zoom inside a clipped frame (no layout shift) */
+  @media (hover: hover) {
+    .group:hover .zoom-on-hover img, .zoom-on-hover:hover img { transform: scale(1.03); }
+  }
+
+  /* Save / helpful confirmation */
+  .pop[aria-pressed="true"] svg { animation: bt-pop 280ms var(--ease-out-soft); }
+  @keyframes bt-pop { 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
+
+  /* Dialogs and sheets: bottom sheet on phones, side drawer from md up */
+  .sheet { margin: 0; max-width: none; max-height: none; padding: 0; border: 0; background: var(--color-surface); color: var(--color-ink); }
+  .sheet::backdrop { background: rgb(17 17 16 / 0.45); }
+  .sheet[open] { animation: bt-sheet-up 260ms var(--ease-sheet); }
+  .sheet[open]::backdrop { animation: bt-fade 200ms ease-out; }
+  @media (min-width: 768px) { .sheet-side[open] { animation-name: bt-sheet-left; } }
+  @keyframes bt-sheet-up { from { transform: translateY(32px); opacity: 0; } }
+  @keyframes bt-sheet-left { from { transform: translateX(32px); opacity: 0; } }
+  @keyframes bt-fade { from { opacity: 0; } }
+
+  .reveal { animation: bt-reveal 200ms var(--ease-out-soft); }
+  @keyframes bt-reveal { from { opacity: 0; transform: translateY(4px); } }
 
   .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+  .tabular { font-variant-numeric: tabular-nums; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  .group:hover .zoom-on-hover img, .zoom-on-hover:hover img { transform: none !important; }
 }
 
 /* Leaflet: quiet the default chrome to match the palette */
-.leaflet-container { font-family: var(--font-sans); background: var(--color-paper-sunk); }
-.leaflet-control-attribution { font-size: 10px; background: rgb(255 253 249 / 0.85) !important; }
-.leaflet-bar a { color: var(--color-ink) !important; }
-.leaflet-popup-content-wrapper { border-radius: 4px; box-shadow: var(--shadow-float); }
+.leaflet-container { font-family: var(--font-sans); background: var(--color-sunken); }
+.leaflet-control-attribution { font-size: 10px; background: rgb(255 255 255 / 0.9) !important; }
+/* On phones the list sheet covers the bottom 4rem of the map: lift attribution above it. */
+@media (width < 64rem) { .map-stage .leaflet-bottom { bottom: 4rem; } }
+.leaflet-bar { border: 1px solid var(--color-line) !important; border-radius: var(--radius-control) !important; overflow: hidden; box-shadow: var(--shadow-float) !important; }
+.leaflet-bar a { color: var(--color-ink) !important; width: 36px !important; height: 36px !important; line-height: 36px !important; }
+.leaflet-popup-content-wrapper { border-radius: var(--radius-panel); box-shadow: var(--shadow-float); }
 .leaflet-popup-content { margin: 0; }
-.bt-pin { background: transparent; border: 0; }
+.bt-pin, .bt-cluster { background: transparent; border: 0; }

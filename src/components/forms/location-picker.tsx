@@ -6,7 +6,7 @@ import { IconLocate } from '../icons';
 
 const LeafletMap = dynamic(() => import('../map/leaflet-map').then((m) => m.LeafletMap), {
   ssr: false,
-  loading: () => <div className="skeleton aspect-[4/3] w-full rounded-sm md:aspect-[16/9]" />,
+  loading: () => <div className="skeleton aspect-[4/3] w-full rounded-photo md:aspect-[16/9]" />,
 });
 
 /**
@@ -35,14 +35,14 @@ export function LocationPicker({ center, value, onChange, error }: {
               { enableHighAccuracy: true, timeout: 10000 },
             );
           }}
-          className="inline-flex h-9 items-center gap-1.5 rounded-xs border border-line-strong px-3 text-xs font-medium hover:border-ink">
+          className="press inline-flex h-10 items-center gap-1.5 rounded-control border border-line-strong bg-surface px-3 text-sm font-medium hover:border-ink">
           <IconLocate size={16} /> {locating ? 'Locating…' : 'Use my location'}
         </button>
       </div>
       <LeafletMap center={center} zoom={center.zoom} picker={value} onPick={onChange}
-        label="Map: tap to place the pin at the entrance" className="aspect-[4/3] w-full rounded-sm border border-line md:aspect-[16/9]" />
+        label="Map: tap to place the pin at the entrance" className="aspect-[4/3] w-full rounded-photo border border-line md:aspect-[16/9]" />
       <p className="meta mt-2" aria-live="polite">
-        {value ? `Pinned at ${value.lat.toFixed(5)}, ${value.lng.toFixed(5)} — drag the pin to adjust.` : 'Tap the map at the entrance. Zoom in for accuracy.'}
+        {value ? `Pinned at ${value.lat.toFixed(5)}, ${value.lng.toFixed(5)}. Drag the pin to adjust.` : 'Tap the map at the entrance. Zoom in for accuracy.'}
       </p>
       {geoError ? <p role="alert" className="mt-1 text-xs text-danger">{geoError}</p> : null}
       {error ? <p role="alert" className="mt-1 text-xs text-danger">{error}</p> : null}

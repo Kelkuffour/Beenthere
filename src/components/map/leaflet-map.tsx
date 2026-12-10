@@ -7,14 +7,42 @@ import { publicEnv } from '@/lib/public-env';
 
 export interface MapMarker { id: string; lat: number; lng: number; label: string; href?: string; html?: string }
 
+// Map colours mirror the design tokens (Leaflet markers are raw HTML, outside Tailwind).
+const INK = '#191919';
+const ACCENT = '#315c45';
+const SURFACE = '#ffffff';
+
 function pinIcon(L: typeof import('leaflet'), active = false) {
+  const size = active ? 26 : 20;
   return L.divIcon({
     className: 'bt-pin',
-    html: `<span style="display:block;width:18px;height:18px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${active ? '#8e3413' : '#b0431b'};border:2px solid #fffdf9;box-shadow:0 1px 4px rgba(0,0,0,.35)"></span>`,
-    iconSize: [18, 18],
-    iconAnchor: [9, 18],
-    popupAnchor: [0, -18],
+    html: `<span style="display:grid;place-items:center;width:${size}px;height:${size}px;border-radius:50%;background:${active ? ACCENT : INK};border:2.5px solid ${SURFACE};box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform 150ms"><span style="width:6px;height:6px;border-radius:50%;background:${SURFACE}"></span></span>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    popupAnchor: [0, -size / 2],
   });
+}
+
+function clusterIcon(L: typeof import('leaflet'), count: number) {
+  const size = count < 10 ? 34 : count < 50 ? 40 : 48;
+  return L.divIcon({
+    className: 'bt-cluster',
+    html: `<span style="display:grid;place-items:center;width:${size}px;height:${size}px;border-radius:50%;background:${INK};color:${SURFACE};font:600 13px/1 var(--font-sans);border:3px solid ${SURFACE};box-shadow:0 1px 4px rgba(0,0,0,.3)">${count}</span>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+  });
+}
+
+/** Greedy screen-space clustering: markers within one cell (in pixels) at this zoom are grouped. */
+function clusterMarkers(map: LMap, markers: MapMarker[], cell = 52) {
+  const groups = new Map<string, MapMarker[]>();
+  for (const m of markers) {
+    const pt = map.latLngToLayerPoint([m.lat, m.lng]);
+    const key = `${Math.floor(pt.x / cell)}:${Math.floor(pt.y / cell)}`;
+    const g = groups.get(key);
+    if (g) g.push(m); else groups.set(key, [m]);
+  }
+  return [...groups.values()];
 }
 
 /**
@@ -24,7 +52,7 @@ function pinIcon(L: typeof import('leaflet'), active = false) {
  * - onBoundsChange: for map discovery (debounced by caller)
  */
 export function LeafletMap({
-  center, zoom = 15, markers = [], picker, onPick, onBoundsChange, className, interactive = true, label, fitMarkers,
+  center, zoom = 15, markers = [], picker, onPick, onBoundsChange, className, interactive = true, label, fitMarkers, cluster, selectedId, onSelect,
 }: {
   center: { lat: number; lng: number };
   zoom?: number;
@@ -36,14 +64,19 @@ export function LeafletMap({
   interactive?: boolean;
   label: string;
   fitMarkers?: boolean;
+  /** Group nearby markers into numbered clusters that zoom in when tapped. */
+  cluster?: boolean;
+  selectedId?: string | null;
+  /** When set, tapping a marker selects it instead of opening a popup. */
+  onSelect?: (id: string | null) => void;
 }) {
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LMap | null>(null);
   const layerRef = useRef<LayerGroup | null>(null);
   const pickerRef = useRef<Marker | null>(null);
   const LRef = useRef<typeof import('leaflet') | null>(null);
-  const cbs = useRef({ onPick, onBoundsChange });
-  useEffect(() => { cbs.current = { onPick, onBoundsChange }; });
+  const cbs = useRef({ onPick, onBoundsChange, onSelect });
+  useEffect(() => { cbs.current = { onPick, onBoundsChange, onSelect }; });
 
   useEffect(() => {
     let cancelled = false;
@@ -66,6 +99,7 @@ export function LeafletMap({
         cbs.current.onBoundsChange?.([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], map.getZoom());
       };
       map.on('moveend', emit);
+      if (cbs.current.onSelect) map.on('click', () => cbs.current.onSelect?.(null));
       emit();
       // Trigger the marker effect now that the map exists.
       el.current.dispatchEvent(new Event('bt-map-ready'));
@@ -84,18 +118,32 @@ export function LeafletMap({
       const L = LRef.current; const layer = layerRef.current; const map = mapRef.current;
       if (!L || !layer || !map) return;
       layer.clearLayers();
-      for (const m of markers) {
-        const marker = L.marker([m.lat, m.lng], { icon: pinIcon(L), title: m.label, alt: m.label, keyboard: true });
-        if (m.html) marker.bindPopup(m.html, { maxWidth: 240, minWidth: 200 });
-        marker.addTo(layer);
+      const groups = cluster ? clusterMarkers(map, markers) : markers.map((m) => [m]);
+      for (const g of groups) {
+        if (g.length > 1 && !g.some((m) => m.id === selectedId)) {
+          const bounds = L.latLngBounds(g.map((m) => [m.lat, m.lng]));
+          const c = L.marker(bounds.getCenter(), { icon: clusterIcon(L, g.length), title: `${g.length} places`, alt: `${g.length} places, zoom in`, keyboard: true });
+          c.on('click', () => map.flyToBounds(bounds.pad(0.4), { maxZoom: Math.min(map.getZoom() + 3, 18), duration: 0.35 }));
+          c.addTo(layer);
+          continue;
+        }
+        for (const m of g) {
+          const active = m.id === selectedId;
+          const marker = L.marker([m.lat, m.lng], { icon: pinIcon(L, active), title: m.label, alt: m.label, keyboard: true, zIndexOffset: active ? 1000 : 0 });
+          if (cbs.current.onSelect) marker.on('click', () => cbs.current.onSelect?.(m.id));
+          else if (m.html) marker.bindPopup(m.html, { maxWidth: 240, minWidth: 200 });
+          marker.addTo(layer);
+        }
       }
       if (fitMarkers && markers.length > 1) map.fitBounds(L.latLngBounds(markers.map((m) => [m.lat, m.lng])), { padding: [30, 30], maxZoom: 15 });
     };
     draw();
     const node = el.current;
+    const map = mapRef.current;
     node?.addEventListener('bt-map-ready', draw);
-    return () => node?.removeEventListener('bt-map-ready', draw);
-  }, [markers, fitMarkers]);
+    if (cluster) map?.on('zoomend', draw);
+    return () => { node?.removeEventListener('bt-map-ready', draw); if (cluster) map?.off('zoomend', draw); };
+  }, [markers, fitMarkers, cluster, selectedId]);
 
   // Picker pin
   useEffect(() => {

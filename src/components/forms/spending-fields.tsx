@@ -14,7 +14,7 @@ export function SpendingFields({ value, onChange, currencyLabel = 'GH₵', error
   return (
     <fieldset className="space-y-3">
       <legend className="text-sm font-medium">What did you spend? <span className="font-normal text-ink-muted">optional</span></legend>
-      <p className="meta">Your total for the visit and how many people it covered. Helps others plan — shown as a community report, never as an official price.</p>
+      <p className="meta">Your total for the visit and how many people it covered. Helps others plan. Shown as a community report, never as an official price.</p>
       <div className="grid grid-cols-2 gap-4">
         <Field label={`Total (${currencyLabel})`} htmlFor="spend-amount" error={errors?.amount}>
           <Input id="spend-amount" inputMode="decimal" value={value.amount} onChange={(e) => onChange({ ...value, amount: e.target.value.replace(/[^0-9.]/g, '') })} />

@@ -18,7 +18,7 @@ export default function PrivacyPage() {
         <li><strong>Technical data:</strong> a hashed form of your IP address and counters used for rate limiting and abuse prevention, kept for a short period.</li>
       </ul>
       <h2>Photos and location</h2>
-      <p>Before a photo is stored we re-encode it and strip all embedded metadata, including GPS coordinates, camera serial numbers and timestamps. We only ask for your device location when you press “Use my location” or “Near me”, and we don’t store it — it’s used for that one request.</p>
+      <p>Before a photo is stored we re-encode it and strip all embedded metadata, including GPS coordinates, camera serial numbers and timestamps. We only ask for your device location when you press “Use my location” or “Near me”, and we don’t store it. It’s used for that one request.</p>
       <h2>Why we use it</h2>
       <ul>
         <li>To run the service you asked for (showing places, crediting contributions, keeping your saved lists).</li>

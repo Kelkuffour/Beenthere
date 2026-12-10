@@ -3,7 +3,7 @@ import { getReference } from '@/server/services/reference';
 import { firstParam } from '@/lib/validation/discovery';
 import { MapExplorer } from '@/components/map/map-explorer';
 
-export const metadata: Metadata = { title: 'Map', description: 'Explore community-documented places on the map.', alternates: { canonical: '/map' } };
+export const metadata: Metadata = { title: 'Map', description: 'Explore places shared by the community on the map.', alternates: { canonical: '/map' } };
 
 export default async function MapPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;

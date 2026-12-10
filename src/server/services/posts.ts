@@ -32,13 +32,16 @@ export interface PostView {
   viewerHelpful: boolean;
   isOwn: boolean;
   author: { id: string; username: string; displayName: string | null; avatarKey: string | null };
-  location: { id: string; slug: string; name: string; area: string; city: string; category: string };
+  location: { id: string; slug: string; name: string; area: string; city: string; category: string; saved: boolean };
   review: { rating: number; wouldRecommend: boolean | null; wouldReturn: boolean | null; subRatings: { slug: string; name: string; score: number }[] } | null;
   spending: { amount: number; currency: string; partySize: number; perPerson: number } | null;
   photos: PhotoView[];
 }
 
-export type PostSort = 'recent' | 'helpful' | 'rating_high' | 'rating_low';
+export type PostSort = 'recent' | 'helpful' | 'rating_high' | 'rating_low' | 'trending';
+
+/** Window for the feed's Trending filter: most helpful votes on posts from the last N days. */
+export const TRENDING_POST_DAYS = 14;
 
 export interface PostQuery {
   locationId?: string;
@@ -58,6 +61,7 @@ export async function queryPosts(tx: Sql, viewerId: string | null, q: PostQuery)
   const cursor = decodeCursor(q.cursor);
   const sortExpr =
     sort === 'helpful' ? tx`p.helpful_count::numeric`
+    : sort === 'trending' ? tx`p.helpful_count::numeric * 1e10 + extract(epoch from p.created_at)::numeric`
     : sort === 'rating_high' ? tx`coalesce(r.rating, 0)::numeric * 1e10 + extract(epoch from p.created_at)::numeric`
     : sort === 'rating_low' ? tx`(6 - coalesce(r.rating, 6))::numeric * 1e10 + extract(epoch from p.created_at)::numeric`
     : tx`extract(epoch from p.created_at)::numeric`;
@@ -69,7 +73,8 @@ export async function queryPosts(tx: Sql, viewerId: string | null, q: PostQuery)
              (${viewerId}::uuid is not null and exists (select 1 from helpful_votes v where v.post_id = p.id and v.user_id = ${viewerId}::uuid)) as "viewerHelpful",
              (p.user_id = ${viewerId}::uuid) is true as "isOwn",
              json_build_object('id', pr.id, 'username', pr.username, 'displayName', pr.display_name, 'avatarKey', pr.avatar_key) as author,
-             json_build_object('id', l.id, 'slug', l.slug, 'name', l.name, 'area', a.name, 'city', c.name, 'category', cat.name) as location,
+             json_build_object('id', l.id, 'slug', l.slug, 'name', l.name, 'area', a.name, 'city', c.name, 'category', cat.name,
+               'saved', (${viewerId}::uuid is not null and exists (select 1 from saved_places sv where sv.location_id = l.id and sv.user_id = ${viewerId}::uuid))) as location,
              case when r.post_id is null then null else json_build_object(
                'rating', r.rating, 'wouldRecommend', r.would_recommend, 'wouldReturn', r.would_return,
                'subRatings', coalesce((select json_agg(json_build_object('slug', d.slug, 'name', d.name, 'score', rr.score) order by d.name)
@@ -95,6 +100,7 @@ export async function queryPosts(tx: Sql, viewerId: string | null, q: PostQuery)
          ${q.userId ? tx`and p.user_id = ${q.userId}` : tx``}
          ${q.followingOf ? tx`and p.user_id in (select followee_id from follows where follower_id = ${q.followingOf})` : tx``}
          ${q.kind ? tx`and p.kind = ${q.kind}` : tx``}
+         ${sort === 'trending' ? tx`and p.created_at > now() - make_interval(days => ${TRENDING_POST_DAYS})` : tx``}
          ${q.withPhotosOnly ? tx`and exists (select 1 from photos ph where ph.post_id = p.id and ph.status = 'active')` : tx``}
     ) x
     ${cursor ? tx`where (x."sortKey", x.id) < (${String(cursor.sortKey)}::numeric, ${cursor.id}::uuid)` : tx``}

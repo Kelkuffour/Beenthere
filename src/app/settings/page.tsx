@@ -20,7 +20,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     <div className="wrap max-w-4xl py-8 md:py-12">
       <h1 className="display-lg">Settings</h1>
       <div className="mt-4 space-y-3">
-        {firstParam(sp.welcome) ? <Notice tone="success">Welcome to BeenThere. Add a few details about yourself — or skip and start exploring.</Notice> : null}
+        {firstParam(sp.welcome) ? <Notice tone="success">Welcome to BeenThere. Add a few details about yourself, or skip and start exploring.</Notice> : null}
         {firstParam(sp.password) ? <Notice tone="success">Your password has been changed.</Notice> : null}
         {viewer.suspendedUntil ? <Notice tone="warning">Your account can’t contribute until {new Date(viewer.suspendedUntil).toLocaleDateString('en-GB')}. <Link className="link" href="/settings/notices">See why and appeal</Link>.</Notice> : null}
       </div>

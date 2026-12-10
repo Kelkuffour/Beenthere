@@ -10,7 +10,7 @@ export default function GuidelinesPage() {
       intro={<p>BeenThere works because what you see came from people who actually went. These guidelines keep it that way.</p>}>
       <h2>Share real visits</h2>
       <ul>
-        <li>Review places you visited yourself. One review per visit — you can add another after a later visit, and only your latest counts towards the rating.</li>
+        <li>Review places you visited yourself. One review per visit; you can add another after a later visit, and only your latest counts towards the rating.</li>
         <li>Be specific: what you did, ordered or noticed, and when. Specific beats glowing.</li>
         <li>Don’t review a business you own, work for, or compete with, and don’t accept anything in exchange for a review. Paid or incentivised reviews are removed.</li>
       </ul>
@@ -24,7 +24,7 @@ export default function GuidelinesPage() {
       <h2>Adding places</h2>
       <ul>
         <li>Each place has one profile. Search first; if it exists, add your photos and review there.</li>
-        <li>Different branches are different places — pin each at its own entrance.</li>
+        <li>Different branches are different places: pin each at its own entrance.</li>
         <li>Being first to add a place earns a credit on its page. It doesn’t give you control over the place, its photos or its reviews.</li>
         <li>Don’t add homes, private addresses, or places that don’t exist.</li>
       </ul>
@@ -36,11 +36,11 @@ export default function GuidelinesPage() {
       <ul>
         <li>No harassment, hate, threats, or personal attacks on staff or other contributors.</li>
         <li>No spam, promotion, links to sell things, or copy-pasted content.</li>
-        <li>Criticism is welcome — keep it about the experience, not the person.</li>
+        <li>Criticism is welcome. Keep it about the experience, not the person.</li>
       </ul>
       <h2 id="reporting">Reporting and what happens next</h2>
       <p>Use <strong>Report</strong> next to any place, photo, review or profile. Reports are confidential. Moderators may hide or remove content, merge duplicate places, or suspend accounts. Every decision is logged, and the person affected can see the reason under <Link className="link" href="/settings/notices">Moderation notices</Link> and appeal it.</p>
-      <p>Copyright owners and people who appear in photos can report directly from the photo, even without an account — we’ll ask for an email to follow up.</p>
+      <p>Copyright owners and people who appear in photos can report directly from the photo, even without an account. We’ll ask for an email to follow up.</p>
     </DocPage>
   );
 }

@@ -11,7 +11,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
   const viewer = await requireViewerPage('/moderation/users');
   const q = (firstParam(sp.q) ?? '').slice(0, 40);
   const users = await searchUsers(viewer.id, q);
-  const field = 'h-9 rounded-xs border border-line-strong bg-paper-raised px-2 text-sm';
+  const field = 'h-10 rounded-control border border-line-strong bg-surface px-2 text-sm';
   return (
     <>
       <Flash msg={sp.msg} />
@@ -20,7 +20,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         {users.map((u) => (
           <li key={u.id} className="grid gap-3 py-4 text-sm lg:grid-cols-[1fr_auto]">
             <div>
-              <p><Link className="link font-medium" href={`/u/${u.username}`}>@{u.username}</Link>{u.display_name ? ` · ${u.display_name}` : ''}{u.role ? <strong className="ml-2 text-laterite">{u.role}</strong> : null}</p>
+              <p><Link className="link font-medium" href={`/u/${u.username}`}>@{u.username}</Link>{u.display_name ? ` · ${u.display_name}` : ''}{u.role ? <strong className="ml-2 text-accent">{u.role}</strong> : null}</p>
               <p className="meta">Joined {when(u.created_at)} · {u.posts} posts · {u.reports_against} reports against{u.suspended_until && new Date(u.suspended_until) > new Date() ? ` · suspended until ${when(u.suspended_until)}` : ''}</p>
             </div>
             {u.id !== viewer.id ? (

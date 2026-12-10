@@ -9,13 +9,13 @@ export default async function DuplicatesQueue({ searchParams }: { searchParams: 
   const sp = await searchParams;
   const viewer = await requireViewerPage('/moderation/duplicates');
   const q = await listDuplicateQueue(viewer.id);
-  const field = 'h-9 rounded-xs border border-line-strong bg-paper-raised px-2 text-sm';
+  const field = 'h-10 rounded-control border border-line-strong bg-surface px-2 text-sm';
   return (
     <div className="space-y-12">
       <Flash msg={sp.msg} />
       <section>
         <h2 className="display-sm">Merge two places</h2>
-        <p className="meta mt-1 mb-4">Everything on the duplicate — photos, reviews, visits, saves, collection entries, aliases — moves to the place you keep. The duplicate’s URL redirects. The earliest founder is credited. Logged and reversible only by hand, so double-check.</p>
+        <p className="meta mt-1 mb-4">Everything on the duplicate (photos, reviews, visits, saves, collection entries, aliases) moves to the place you keep. The duplicate’s URL redirects. The earliest founder is credited. Logged and reversible only by hand, so double-check.</p>
         <ModForm action={mergeAction} className="grid max-w-3xl gap-2 sm:grid-cols-2">
           <label className="text-sm">Duplicate (will be merged away)<input name="source" required placeholder="URL or slug" className={`${field} mt-1 w-full`} /></label>
           <label className="text-sm">Place to keep<input name="target" required placeholder="URL or slug" className={`${field} mt-1 w-full`} /></label>
@@ -36,8 +36,8 @@ export default async function DuplicatesQueue({ searchParams }: { searchParams: 
                 <p className="meta">Area: {String(s.payload.area ?? '')} · {String(s.payload.address ?? '')} · pin {Number(s.payload.lat).toFixed(5)}, {Number(s.payload.lng).toFixed(5)}</p>
                 <ModForm action={submissionAction}>
                   <Hidden name="submissionId" value={s.id} /><ModNote />
-                  <ModButton name="decision" value="reject">Same place — reject</ModButton>
-                  <ModButton name="decision" value="approve" tone="primary">Different place — publish</ModButton>
+                  <ModButton name="decision" value="reject">Same place: reject</ModButton>
+                  <ModButton name="decision" value="approve" tone="primary">Different place: publish</ModButton>
                 </ModForm>
               </li>
             ))}

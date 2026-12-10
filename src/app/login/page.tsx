@@ -15,7 +15,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (await getViewer()) redirect(next);
   return (
     <AuthShell title="Sign in" intro="Welcome back."
-      footer={<>New here? <Link className="link" href={`/signup${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`}>Create an account</Link> — browsing never needs one.</>}>
+      footer={<>New here? <Link className="link" href={`/signup${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`}>Create an account</Link>. Browsing never needs one.</>}>
       <SignInForm next={next} initialMode={firstParam(sp.mode) === 'reset' ? 'reset' : firstParam(sp.mode) === 'link' ? 'link' : 'password'} />
     </AuthShell>
   );

@@ -22,7 +22,7 @@ export function HoursEditor({ value, onChange }: { value: Partial<Record<Day, st
           <div key={d} className="flex flex-wrap items-center gap-2 text-sm">
             <span className="w-10 text-ink-soft">{LABEL[d]}</span>
             <label className="sr-only" htmlFor={`hours-${d}`}>{LABEL[d]} status</label>
-            <select id={`hours-${d}`} value={mode} className="h-9 rounded-xs border border-line-strong bg-paper-raised px-2"
+            <select id={`hours-${d}`} value={mode} className="h-10 rounded-control border border-line-strong bg-surface px-2"
               onChange={(e) => set(d, e.target.value === 'unknown' ? undefined : e.target.value === 'closed' ? 'closed' : `${from}-${to}`)}>
               <option value="unknown">Not sure</option>
               <option value="open">Open</option>
@@ -31,10 +31,10 @@ export function HoursEditor({ value, onChange }: { value: Partial<Record<Day, st
             {mode === 'open' ? (
               <>
                 <label className="sr-only" htmlFor={`from-${d}`}>{LABEL[d]} opens</label>
-                <input id={`from-${d}`} type="time" value={from} onChange={(e) => set(d, `${e.target.value}-${to}`)} className="h-9 rounded-xs border border-line-strong bg-paper-raised px-2" />
+                <input id={`from-${d}`} type="time" value={from} onChange={(e) => set(d, `${e.target.value}-${to}`)} className="h-10 rounded-control border border-line-strong bg-surface px-2" />
                 <span aria-hidden>–</span>
                 <label className="sr-only" htmlFor={`to-${d}`}>{LABEL[d]} closes</label>
-                <input id={`to-${d}`} type="time" value={to} onChange={(e) => set(d, `${from}-${e.target.value}`)} className="h-9 rounded-xs border border-line-strong bg-paper-raised px-2" />
+                <input id={`to-${d}`} type="time" value={to} onChange={(e) => set(d, `${from}-${e.target.value}`)} className="h-10 rounded-control border border-line-strong bg-surface px-2" />
               </>
             ) : null}
           </div>

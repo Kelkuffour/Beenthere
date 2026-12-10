@@ -27,7 +27,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
         </>
       ) : (
         <div className="prose-bt mt-4 space-y-4">
-          <p>To report a place, photo, review or profile, use the <strong>Report</strong> link next to it — that tells us exactly what you mean.</p>
+          <p>To report a place, photo, review or profile, use the <strong>Report</strong> link next to it. That tells us exactly what you mean.</p>
           <p>For copyright or privacy requests about something you can’t find a link for, or anything urgent, read the <Link className="link" href="/guidelines#reporting">reporting section of our guidelines</Link>.</p>
         </div>
       )}

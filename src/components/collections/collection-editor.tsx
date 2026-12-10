@@ -43,8 +43,8 @@ export function CollectionOwnerTools({ collection }: { collection: { id: string;
   return (
     <div className="mt-4">
       <div className="flex flex-wrap gap-4 text-sm">
-        <button type="button" className="link" onClick={() => setEditing((v) => !v)}>{editing ? 'Cancel editing' : 'Edit details'}</button>
-        <button type="button" className="link text-ink-soft hover:text-danger" disabled={pending} onClick={() => {
+        <button type="button" className="inline-flex h-11 items-center underline decoration-line-strong underline-offset-4 hover:text-accent md:h-9" onClick={() => setEditing((v) => !v)}>{editing ? 'Cancel editing' : 'Edit details'}</button>
+        <button type="button" className="inline-flex h-11 items-center text-ink-muted underline decoration-line-strong underline-offset-4 hover:text-danger md:h-9" disabled={pending} onClick={() => {
           if (!window.confirm(`Delete “${collection.title}”? The places stay on BeenThere.`)) return;
           start(async () => { const r = await deleteCollectionAction(collection.id); if (r.ok) router.push('/saved'); else setError(r.error); });
         }}>{pending ? 'Deleting…' : 'Delete collection'}</button>
@@ -59,7 +59,7 @@ export function RemoveFromCollection({ collectionId, locationId }: { collectionI
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
-    <button type="button" disabled={pending} className="text-xs text-ink-soft hover:text-danger"
+    <button type="button" disabled={pending} className="inline-flex h-11 items-center rounded-control px-2.5 text-sm text-ink-muted hover:bg-sunken hover:text-danger md:h-9"
       onClick={() => start(async () => { const r = await collectionItemAction(collectionId, locationId, false); if (r.ok) router.refresh(); })}>
       {pending ? 'Removing…' : 'Remove'}
     </button>

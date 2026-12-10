@@ -7,12 +7,14 @@ import { listPosts } from '@/server/services/posts';
 import { firstParam } from '@/lib/validation/discovery';
 import { formatMoney } from '@/lib/domain/money';
 import { timeAgo } from '@/lib/domain/dates';
-import { PlaceLead, PlaceRow } from '@/components/place/place-cards';
+import { PlaceFeature, PlaceRow } from '@/components/place/place-cards';
 import { CollectionTiles, PhotoMosaic, PlaceRowSection } from '@/components/place/sections';
 import { Chip, EmptyState, SectionHeading } from '@/components/ui/misc';
 import { ButtonLink } from '@/components/ui/button';
-import { PostCard } from '@/components/post/post-card';
-import { IconSearch } from '@/components/icons';
+import { FeedCard } from '@/components/post/post-card';
+import { SearchBox } from '@/components/search/search-box';
+import { DiscoverNav } from '@/components/layout/header-link';
+import { IconPlus } from '@/components/icons';
 
 export const metadata: Metadata = { alternates: { canonical: '/' } };
 
@@ -24,147 +26,129 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     getHome(viewer?.id ?? null, city?.slug),
     listPosts(viewer?.id ?? null, { limit: 3, withPhotosOnly: true }),
   ]);
-  const lead = home.trending[0] ?? home.recentlyDiscovered[0];
-  const where = city?.name ?? 'Accra & Kumasi';
+  const where = city?.name ?? 'Accra and Kumasi';
   const cityQuery = city ? `&city=${city.slug}` : '';
   const isEmpty = home.totals.places === 0;
+  const [feature, ...trendingRest] = home.trending;
 
   return (
     <div className="wrap">
-      {/* Hero */}
-      <section className="grid gap-8 pt-8 pb-12 md:pt-12 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:pb-16">
-        <div className="flex flex-col justify-center">
-          <p className="meta mb-4">{where}{home.totals.places > 0 ? ` · ${home.totals.places.toLocaleString()} places · ${home.totals.photos.toLocaleString()} photos from ${home.totals.contributors.toLocaleString()} people` : ''}</p>
-          <h1 className="display-xl max-w-[14ch]">See it before you go.</h1>
-          <p className="prose-bt mt-5 max-w-[46ch]">
-            Photos, honest reviews and what people actually spent — shared by the people who have been there, not the business.
-          </p>
-          <form action="/search" role="search" className="mt-7 flex max-w-xl flex-col gap-2 sm:flex-row">
-            <label htmlFor="hero-q" className="sr-only">What are you looking for?</label>
-            <div className="relative flex-1">
-              <IconSearch size={20} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-muted" />
-              <input id="hero-q" name="q" type="search" placeholder="Waakye, rooftop bars, Labadi…"
-                className="h-12 w-full rounded-xs border border-ink/70 bg-paper-raised pr-3 pl-11 text-base placeholder:text-ink-muted focus:border-ink focus:outline-none" />
-            </div>
-            <label htmlFor="hero-city" className="sr-only">City</label>
-            <select id="hero-city" name="city" defaultValue={city?.slug ?? ''} className="h-12 rounded-xs border border-ink/70 bg-paper-raised px-3 text-sm">
-              <option value="">All cities</option>
-              {ref.cities.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
-            </select>
-            <button className="h-12 rounded-xs bg-ink px-6 text-sm font-medium text-paper hover:bg-ink-soft">Search</button>
-          </form>
-          <div className="mt-6 flex flex-wrap gap-2" aria-label="City">
-            <Chip href="/" active={!city}>Everywhere</Chip>
-            {ref.cities.map((c) => <Chip key={c.slug} href={`/?city=${c.slug}`} active={city?.slug === c.slug}>{c.name}</Chip>)}
+      <div className="pt-4 md:pt-6"><DiscoverNav /></div>
+
+      {/* Intro: compact, the search is the point */}
+      <section className="pt-8 pb-10 md:pt-14 md:pb-14" aria-labelledby="intro">
+        <h1 id="intro" className="display-xl">See somewhere new.</h1>
+        <p className="mt-3 max-w-xl text-lg text-ink-muted md:text-xl">Discover places through the eyes of real people.</p>
+        <div className="mt-7 grid max-w-3xl gap-3">
+          <SearchBox city={city?.slug} hidden={{ city: city?.slug }} />
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="City">
+            <Chip href="/" active={!city} scroll={false}>Everywhere</Chip>
+            {ref.cities.map((c) => <Chip key={c.slug} href={`/?city=${c.slug}`} active={city?.slug === c.slug} scroll={false}>{c.name}</Chip>)}
+            {home.totals.places > 0 ? (
+              <span className="meta ml-1">{home.totals.places.toLocaleString()} places, {home.totals.photos.toLocaleString()} photos from {home.totals.contributors.toLocaleString()} people</span>
+            ) : null}
           </div>
         </div>
-        {lead ? (
-          <PlaceLead place={lead} eyebrow={home.trending[0] ? 'Trending this fortnight' : 'Newly discovered'} />
-        ) : (
-          <div className="flex aspect-[4/5] flex-col justify-end rounded-sm bg-paper-sunk p-7 md:aspect-[5/4]">
-            <p className="display-md max-w-[16ch]">No one has put {where} on the map yet.</p>
-            <p className="meta mt-2">The first photos here could be yours.</p>
-          </div>
-        )}
       </section>
 
       {/* Categories */}
-      <nav aria-label="Categories" className="scroll-row -mx-5 mb-14 px-5 md:mx-0 md:flex-wrap md:px-0">
+      <nav aria-label="Categories" className="scroll-row scroll-px-5 md:scroll-px-0 -mx-5 mb-14 gap-2 px-5 md:mx-0 md:flex-wrap md:px-0">
         {ref.categories.map((c) => (
           <Link key={c.slug} href={`/search?category=${c.slug}${cityQuery}`}
-            className="press shrink-0 border-b border-line py-2 pr-6 font-display text-xl text-ink-soft transition-colors hover:border-ink hover:text-ink">
+            className="press inline-flex h-11 shrink-0 items-center rounded-control border border-line bg-surface px-4 text-sm font-medium text-ink hover:border-ink/50">
             {c.pluralName}
           </Link>
         ))}
       </nav>
 
       {isEmpty ? (
-        <EmptyState title={`${where} is waiting for its first explorers.`}
-          action={<ButtonLink href="/places/new">Add the first place</ButtonLink>}>
-          <p>BeenThere only shows what real visitors share. Add a place you know well — a chop bar, a beach, a quiet café — with a photo you took, and it becomes the start of its community profile.</p>
+        <EmptyState title={`Be the first to discover ${where}.`} className="mb-16"
+          action={<ButtonLink href="/places/new" variant="accent"><IconPlus size={18} />Add the first place</ButtonLink>}>
+          BeenThere only shows what real visitors share. Add a place you know well with a photo you took, and it becomes the start of its community profile.
         </EmptyState>
       ) : null}
 
-      {home.trending.length > 1 ? (
-        <section className="mb-16">
-          <SectionHeading title="Trending" kicker={`Most community activity in the last ${TRENDING_WINDOW_DAYS} days — new posts, photos, helpful votes and saves.`} />
-          <PlaceRowSection places={home.trending.slice(1, 5).length ? home.trending.slice(1, 5) : home.trending} />
+      {feature ? (
+        <section className="mb-20" aria-labelledby="trending">
+          <SectionHeading id="trending" title="Trending" kicker={`Most community activity in the last ${TRENDING_WINDOW_DAYS} days: new posts, photos, helpful votes and saves.`} href={`/search?sort=reviews${cityQuery}`} />
+          <PlaceFeature place={feature} eyebrow={`${feature.activity} contribution${feature.activity === 1 ? '' : 's'} this fortnight`} />
+          {trendingRest.length > 0 ? <div className="mt-12"><PlaceRowSection places={trendingRest.slice(0, 4)} aspect="1/1" /></div> : null}
         </section>
       ) : null}
 
       {home.communityPhotos.length > 0 ? (
-        <section className="mb-16">
-          <SectionHeading title="Fresh from the community" kicker="The latest photographs people have shared." href="/feed" linkLabel="Open the feed" />
+        <section className="mb-20" aria-labelledby="photos">
+          <SectionHeading id="photos" title="Through the community’s eyes" kicker="The latest photographs people took on their visits." href="/feed" linkLabel="Open the feed" />
           <PhotoMosaic photos={home.communityPhotos} />
         </section>
       ) : null}
 
       {home.recentlyDiscovered.length > 0 ? (
-        <section className="mb-16">
-          <SectionHeading title="Recently discovered" kicker="New to BeenThere, put on the map by the community." href={`/search?sort=recent${cityQuery}`} />
-          <PlaceRowSection places={home.recentlyDiscovered.slice(0, 4)} />
+        <section className="mb-20" aria-labelledby="discovered">
+          <SectionHeading id="discovered" title="Recently discovered" kicker="New to BeenThere, put on the map by the community." href={`/search?sort=recent${cityQuery}`} />
+          <PlaceRowSection places={home.recentlyDiscovered.slice(0, 5)} columns={5} aspect="3/4" />
         </section>
       ) : null}
 
       {home.hiddenGems.length > 0 || home.highlyRated.length > 0 ? (
-        <section className="mb-16 grid gap-12 lg:grid-cols-2">
+        <section className="mb-20 grid gap-14 lg:grid-cols-2 lg:gap-16">
           {home.hiddenGems.length > 0 ? (
             <div>
-              <SectionHeading title="Hidden gems" kicker="Loved by the few who have been: rated 4.3+ by two to six people." />
-              {home.hiddenGems.slice(0, 5).map((p) => <PlaceRow key={p.id} place={p} />)}
+              <SectionHeading title="Hidden gems" kicker="Loved by the few who have been: rated 4.3 or more by two to six people." />
+              <div className="divide-y divide-line border-y border-line">{home.hiddenGems.slice(0, 5).map((p) => <PlaceRow key={p.id} place={p} />)}</div>
             </div>
           ) : null}
           {home.highlyRated.length > 0 ? (
             <div>
-              <SectionHeading title="Highly rated" kicker="Ranked by a weighted average, so a single 5★ doesn’t beat fifty 4.7s." href={`/search?sort=rating${cityQuery}`} />
-              {home.highlyRated.slice(0, 5).map((p) => <PlaceRow key={p.id} place={p} />)}
+              <SectionHeading title="Highly rated" kicker="Ranked by a weighted average, so one 5-star review can’t beat fifty 4.7s." href={`/search?sort=rating${cityQuery}`} />
+              <div className="divide-y divide-line border-y border-line">{home.highlyRated.slice(0, 5).map((p) => <PlaceRow key={p.id} place={p} />)}</div>
             </div>
           ) : null}
         </section>
       ) : null}
 
-      {home.budgetFriendly.length > 0 ? (
-        <section className="mb-16">
-          <SectionHeading title="Easy on the pocket" kicker="Lowest typical spend per person, from what visitors reported in the last two years." href="/budget" linkLabel="Plan by budget" />
-          <PlaceRowSection places={home.budgetFriendly.slice(0, 4)} />
-        </section>
-      ) : null}
-
       {feed.items.length > 0 ? (
-        <section className="mb-16">
-          <SectionHeading title="Recent experiences" href="/feed" linkLabel="See the feed" />
-          <div className="grid gap-10 lg:grid-cols-3">
-            {feed.items.map((p) => <PostCard key={p.id} post={p} compact signedIn={!!viewer} />)}
-          </div>
-        </section>
-      ) : null}
-
-      {home.recentlyReviewed.length > 0 ? (
-        <section className="mb-16">
-          <SectionHeading title="Recently reviewed" />
-          <div className="grid gap-x-10 md:grid-cols-2">
-            {home.recentlyReviewed.slice(0, 6).map((p) => (
-              <PlaceRow key={p.id} place={p} aside={<span className="meta shrink-0">{timeAgo(p.reviewedAt)}</span>} />
-            ))}
+        <section className="mb-20" aria-labelledby="experiences">
+          <SectionHeading id="experiences" title="Recent experiences" kicker="What people saw, paid and thought." href="/feed" linkLabel="See the feed" />
+          <div className="grid items-start gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {feed.items.map((p) => <FeedCard key={p.id} post={p} signedIn={!!viewer} />)}
           </div>
         </section>
       ) : null}
 
       {home.collections.length > 0 ? (
-        <section className="mb-16">
-          <SectionHeading title="Collections" kicker="Lists put together by explorers." />
+        <section className="mb-20" aria-labelledby="collections">
+          <SectionHeading id="collections" title="Collections" kicker="Lists put together by explorers." />
           <CollectionTiles collections={home.collections} />
         </section>
       ) : null}
 
-      <section className="grid gap-8 border-t border-line pt-10 md:grid-cols-2">
+      {home.budgetFriendly.length > 0 ? (
+        <section className="mb-20" aria-labelledby="budget">
+          <SectionHeading id="budget" title="Easy on the pocket" kicker="Lowest typical spend per person, from what visitors reported in the last two years." href="/budget" linkLabel="Plan by budget" />
+          <PlaceRowSection places={home.budgetFriendly.slice(0, 4)} aspect="4/3" />
+        </section>
+      ) : null}
+
+      {home.recentlyReviewed.length > 0 ? (
+        <section className="mb-20" aria-labelledby="visited">
+          <SectionHeading id="visited" title="Recently visited" kicker="Places with a new review." />
+          <div className="grid gap-x-12 border-t border-line md:grid-cols-2">
+            {home.recentlyReviewed.slice(0, 6).map((p) => (
+              <PlaceRow key={p.id} place={p} className="border-b border-line" aside={<span className="meta shrink-0">{timeAgo(p.reviewedAt)}</span>} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <section className="grid gap-6 rounded-panel bg-sunken px-6 py-10 md:grid-cols-[1fr_auto] md:items-center md:px-10" aria-labelledby="share">
         <div>
-          <h2 className="display-md">Been somewhere good lately?</h2>
-          <p className="prose-bt mt-3">Add your photos and what you spent. It takes two minutes and helps the next person decide.</p>
+          <h2 id="share" className="display-md">Found a place worth sharing?</h2>
+          <p className="mt-2 max-w-lg text-ink-muted">Add your photos and what you spent. It takes two minutes and helps the next person decide.</p>
         </div>
-        <div className="flex flex-wrap items-end gap-3 md:justify-end">
-          <ButtonLink href="/contribute">Share an experience</ButtonLink>
-          <ButtonLink href="/budget" variant="secondary">Find places within {formatMoney(200, 'GHS')}</ButtonLink>
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink href="/contribute" variant="accent"><IconPlus size={18} />Contribute</ButtonLink>
+          <ButtonLink href="/budget" variant="secondary">Places under {formatMoney(200, 'GHS')}</ButtonLink>
         </div>
       </section>
     </div>

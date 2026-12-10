@@ -2,14 +2,25 @@ import Link from 'next/link';
 import type { Viewer } from '@/server/auth/viewer';
 import { Avatar } from '../ui/misc';
 import { buttonClass } from '../ui/button';
-import { IconSearch } from '../icons';
+import { IconPlus, IconSearch } from '../icons';
 import { HeaderNavLink } from './header-link';
+
+/** Brand mark: a "visited" ring with a centre point, set beside the wordmark. */
+export function BrandMark({ size = 22 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden focusable="false">
+      <rect width="64" height="64" rx="16" fill="currentColor" />
+      <circle cx="32" cy="32" r="14" fill="none" stroke="var(--color-canvas)" strokeWidth="5.5" />
+      <circle cx="32" cy="32" r="4.5" fill="var(--color-canvas)" />
+    </svg>
+  );
+}
 
 export function Wordmark({ className }: { className?: string }) {
   return (
     <Link href="/" className={className} aria-label="BeenThere home">
-      <span className="font-display text-[1.6rem] leading-none font-medium tracking-[-0.02em]">
-        Been<span className="italic text-laterite">There</span>
+      <span className="inline-flex items-center gap-2 text-[1.1875rem] leading-none font-semibold tracking-[-0.045em] text-ink">
+        <BrandMark />BeenThere
       </span>
     </Link>
   );
@@ -17,35 +28,28 @@ export function Wordmark({ className }: { className?: string }) {
 
 export function Header({ viewer }: { viewer: Viewer | null }) {
   return (
-    <header className="border-b border-line">
-      <div className="wrap flex h-14 items-center gap-6 lg:h-16">
-        <Wordmark />
-        <form action="/search" role="search" className="relative ml-2 hidden max-w-sm flex-1 lg:block">
-          <label htmlFor="header-q" className="sr-only">Search places</label>
-          <IconSearch size={18} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-muted" />
-          <input id="header-q" name="q" type="search" placeholder="Search places, areas, food…"
-            className="h-10 w-full rounded-full border border-line-strong bg-paper-raised pr-4 pl-9 text-sm placeholder:text-ink-muted focus:border-ink focus:outline-none" />
-        </form>
-        <nav aria-label="Main" className="ml-auto hidden items-center gap-1 lg:flex">
-          <HeaderNavLink href="/" exact>Discover</HeaderNavLink>
-          <HeaderNavLink href="/feed">Feed</HeaderNavLink>
-          <HeaderNavLink href="/map">Map</HeaderNavLink>
-          <HeaderNavLink href="/budget">Budget</HeaderNavLink>
-          <HeaderNavLink href="/saved">Saved</HeaderNavLink>
-          {viewer?.isModerator ? <HeaderNavLink href="/moderation">Moderation</HeaderNavLink> : null}
-          <Link href="/contribute" className={buttonClass('primary', 'sm', 'ml-3')}>Contribute</Link>
+    <header className="sticky top-0 z-40 border-b border-line bg-canvas">
+      <div className="wrap flex h-14 items-center gap-4 lg:h-16">
+        <Wordmark className="press -ml-1 rounded-control px-1 py-1.5" />
+        <nav aria-label="Main" className="ml-6 hidden items-center gap-1 lg:flex">
+          <HeaderNavLink href="/" section="discover">Discover</HeaderNavLink>
+          <HeaderNavLink href="/search" section="search"><IconSearch size={17} />Search</HeaderNavLink>
+          <HeaderNavLink href="/saved" section="saved">Saved</HeaderNavLink>
+          {viewer?.isModerator ? <HeaderNavLink href="/moderation" section="moderation">Moderation</HeaderNavLink> : null}
+        </nav>
+        <div className="ml-auto hidden items-center gap-3 lg:flex">
+          <Link href="/contribute" className={buttonClass('accent', 'sm', 'px-3.5')}><IconPlus size={17} />Contribute</Link>
           {viewer ? (
-            <Link href={`/u/${viewer.username}`} className="ml-3 rounded-full" aria-label="Your profile">
-              <Avatar name={viewer.displayName ?? viewer.username} avatarKey={viewer.avatarKey} size={34} />
+            <Link href={`/u/${viewer.username}`} className="press rounded-full" aria-label="Your profile">
+              <Avatar name={viewer.displayName ?? viewer.username} avatarKey={viewer.avatarKey} size={36} />
             </Link>
           ) : (
-            <Link href="/login" className="link ml-3 text-sm">Sign in</Link>
+            <Link href="/login" className={buttonClass('secondary', 'sm')}>Sign in</Link>
           )}
-        </nav>
-        <div className="ml-auto flex items-center gap-3 lg:hidden">
-          {viewer?.isModerator ? <Link href="/moderation" className="link text-xs text-ink-soft">Moderation</Link> : null}
-          <Link href="/map" className="link text-xs text-ink-soft">Map</Link>
-          {!viewer ? <Link href="/login" className="link text-xs">Sign in</Link> : null}
+        </div>
+        <div className="ml-auto flex items-center gap-1 lg:hidden">
+          {viewer?.isModerator ? <Link href="/moderation" className={buttonClass('quiet', 'sm', 'text-ink-muted')}>Moderation</Link> : null}
+          {!viewer ? <Link href="/login" className={buttonClass('secondary', 'sm')}>Sign in</Link> : null}
         </div>
       </div>
     </header>

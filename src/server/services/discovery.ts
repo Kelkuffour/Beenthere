@@ -287,3 +287,33 @@ export async function mapPins(viewerId: string | null, bbox: [number, number, nu
        order by l.last_activity_at desc limit 300`),
   ]);
 }
+
+// ---------------------------------------------------------------------------
+// Search-as-you-type suggestions
+// ---------------------------------------------------------------------------
+
+export interface Suggestions {
+  places: { id: string; slug: string; name: string; area: string; city: string; category: string; cover: { key: string; color: string } | null; photoCount: number }[];
+  areas: { name: string; slug: string; city: string; citySlug: string }[];
+}
+
+/** Places (same fuzzy matching as search) and neighbourhoods for a partial query. */
+export async function suggest(viewerId: string | null, q: string, citySlug?: string): Promise<Suggestions> {
+  const nq = normalizeName(q);
+  if (nq.length < 2) return { places: [], areas: [] };
+  const [result, areas] = await Promise.all([
+    searchPlaces(viewerId, { q, city: citySlug, sort: 'relevance' } as SearchParams, 6),
+    asViewer(viewerId, (tx) => tx<Suggestions['areas']>`
+      select a.name, a.slug, c.name as city, c.slug as "citySlug"
+        from areas a join cities c on c.id = a.city_id
+       where (a.name_normalized like ${nq + '%'} or a.name_normalized % ${nq})
+         ${citySlug ? tx`and c.slug = ${citySlug}` : tx``}
+         and exists (select 1 from locations l where l.area_id = a.id and l.status = 'active')
+       order by (a.name_normalized like ${nq + '%'}) desc, similarity(a.name_normalized, ${nq}) desc
+       limit 3`),
+  ]);
+  return {
+    places: result.items.map((p) => ({ id: p.id, slug: p.slug, name: p.name, area: p.area, city: p.city, category: p.category, cover: p.cover ? { key: p.cover.key, color: p.cover.color } : null, photoCount: p.photoCount })),
+    areas: [...areas],
+  };
+}

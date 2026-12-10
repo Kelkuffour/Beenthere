@@ -1,11 +1,18 @@
-/** Route-level skeleton for list pages (feed, search). */
-export function ListSkeleton({ rows = 6 }: { rows?: number }) {
+const ASPECTS = ['4/5', '1/1', '3/4', '4/3', '4/5', '1/1', '4/3', '3/4'];
+
+/** Route-level skeleton: the shapes of the page that is coming (photo cards, not spinners). */
+export function ListSkeleton({ cards = 8, variant = 'grid' }: { cards?: number; variant?: 'grid' | 'masonry' }) {
   return (
     <div className="wrap py-10" aria-busy="true" aria-label="Loading">
-      <div className="skeleton h-10 w-2/3 max-w-md rounded-xs" />
-      <div className="mt-8 space-y-5">
-        {Array.from({ length: rows }, (_, i) => (
-          <div key={i} className="flex items-center gap-4"><div className="skeleton size-[72px] shrink-0 rounded-sm" /><div className="flex-1 space-y-2"><div className="skeleton h-4 w-1/2 rounded-xs" /><div className="skeleton h-3 w-1/3 rounded-xs" /></div></div>
+      <div className="skeleton h-9 w-56 rounded-control" />
+      <div className="skeleton mt-3 h-4 w-80 max-w-full rounded-control" />
+      <div className={variant === 'masonry' ? 'masonry-feed mt-10' : 'mt-10 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4'}>
+        {Array.from({ length: cards }, (_, i) => (
+          <div key={i}>
+            <div className="skeleton rounded-photo" style={{ aspectRatio: variant === 'masonry' ? ASPECTS[i % ASPECTS.length] : '4/5' }} />
+            <div className="skeleton mt-3 h-4 w-3/4 rounded-control" />
+            <div className="skeleton mt-2 h-3 w-1/2 rounded-control" />
+          </div>
         ))}
       </div>
     </div>
