@@ -1,0 +1,53 @@
+{
+  "name": "beenthere",
+  "version": "0.1.0",
+  "private": true,
+  "description": "BeenThere — community-driven place discovery. Real places. Real people. Real experiences.",
+  "engines": { "node": ">=20.9" },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --project unit",
+    "test:db": "vitest run --project db",
+    "test:e2e": "node scripts/e2e.mjs",
+    "test:all": "vitest run",
+    "db:local": "bash scripts/local-db.sh",
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:seed:dev": "node scripts/seed-dev.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@hookform/resolvers": "^7.0.13",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "jose": "^6.3.1",
+    "leaflet": "^1.9.4",
+    "next": "^16.5.1",
+    "postgres": "^3.4.11",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.93.0",
+    "react-leaflet": "^5.0.0",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/leaflet": "^1.9.20",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "^16.5.1",
+    "playwright": "1.63.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
