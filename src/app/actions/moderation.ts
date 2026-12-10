@@ -6,10 +6,14 @@ import { requireModerator } from '@/server/auth/viewer';
 import { AppError, toActionError } from '@/server/errors';
 import { approveSubmission } from '@/server/services/locations';
 import { locationIdBySlug, moderate } from '@/server/services/governance';
+import { safeRedirectPath } from '@/lib/safe-redirect';
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
 
-async function run(path: string, fn: () => Promise<unknown>) {
+async function run(requested: string, fn: () => Promise<unknown>) {
+  // Only ever return to a moderation page.
+  const safe = safeRedirectPath(requested, '/moderation').split('?')[0]!;
+  const path = safe.startsWith('/moderation') ? safe : '/moderation';
   let message: string;
   try {
     await fn();

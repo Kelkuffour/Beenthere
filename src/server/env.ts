@@ -13,6 +13,7 @@ const schema = z.object({
   UPLOAD_MAX_BYTES: z.coerce.number().int().positive().default(4_000_000),
   UPLOAD_DAILY_LIMIT: z.coerce.number().int().positive().default(60),
   CRON_SECRET: z.string().optional(),
+  RATE_LIMIT_SALT: z.string().optional(),
 });
 
 export type ServerEnv = z.infer<typeof schema>;

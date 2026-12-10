@@ -32,11 +32,4 @@ function capitalise(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-export function zodFieldErrors(issues: { path: PropertyKey[]; message: string }[]): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const i of issues) {
-    const key = i.path.map(String).join('.') || 'form';
-    if (!out[key]) out[key] = i.message;
-  }
-  return out;
-}
+export { zodFieldErrors } from '@/lib/validation/field-errors';

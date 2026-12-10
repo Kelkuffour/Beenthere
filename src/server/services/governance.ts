@@ -1,7 +1,7 @@
 import 'server-only';
 import { suggestedEditSchema, type SuggestedEditInput } from '@/lib/validation/location';
 import { appealSchema, reportSchema, type ReportInput } from '@/lib/validation/social';
-import { asService, asUser, pgCode, type Sql } from '../db/client';
+import { asService, asUser, asViewer, pgCode, type Sql } from '../db/client';
 import { AppError, zodFieldErrors } from '../errors';
 import { enforceRateLimit } from '../rate-limit';
 import { imageStore } from '../storage';
@@ -283,4 +283,39 @@ export async function locationIdBySlug(slug: string): Promise<string | null> {
   const clean = slug.replace(/^.*\/places\//, '').replace(/[/?#].*$/, '');
   const [row] = await asService((tx) => tx<{ id: string }[]>`select id from locations where slug = ${clean} and status = 'active'`);
   return row?.id ?? null;
+}
+
+/** A human label for what is being reported, so the report form can show context. */
+export async function describeReportTarget(viewerId: string | null, type: string, id: string): Promise<{ label: string; href: string } | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  return asViewer(viewerId, async (tx) => {
+    switch (type) {
+      case 'location': {
+        const [r] = await tx<{ name: string; slug: string }[]>`select name, slug from locations where id = ${id} and status = 'active'`;
+        return r ? { label: r.name, href: `/places/${r.slug}` } : null;
+      }
+      case 'photo': {
+        const [r] = await tx<{ name: string; slug: string; username: string }[]>`
+          select l.name, l.slug, pr.username::text from photos ph join locations l on l.id = ph.location_id join profiles pr on pr.id = ph.user_id
+           where ph.id = ${id} and ph.status = 'active'`;
+        return r ? { label: `A photo of ${r.name} by @${r.username}`, href: `/places/${r.slug}/photos` } : null;
+      }
+      case 'post': {
+        const [r] = await tx<{ name: string; slug: string; username: string; kind: string }[]>`
+          select l.name, l.slug, pr.username::text, p.kind from posts p join locations l on l.id = p.location_id join profiles pr on pr.id = p.user_id
+           where p.id = ${id} and p.status = 'active'`;
+        return r ? { label: `A ${r.kind === 'review' ? 'review' : 'post'} of ${r.name} by @${r.username}`, href: `/places/${r.slug}#experiences` } : null;
+      }
+      case 'profile': {
+        const [r] = await tx<{ username: string }[]>`select username::text from profiles where id = ${id}`;
+        return r ? { label: `@${r.username}’s profile`, href: `/u/${r.username}` } : null;
+      }
+      case 'collection': {
+        const [r] = await tx<{ title: string }[]>`select title from collections where id = ${id} and status = 'active' and is_public`;
+        return r ? { label: `The collection “${r.title}”`, href: `/collections/${id}` } : null;
+      }
+      default:
+        return null;
+    }
+  });
 }

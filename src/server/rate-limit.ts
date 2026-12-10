@@ -1,4 +1,5 @@
 import 'server-only';
+import { createHash } from 'node:crypto';
 import { headers } from 'next/headers';
 import { asService } from './db/client';
 import { AppError } from './errors';
@@ -17,6 +18,8 @@ export const LIMITS = {
   collection: { limit: 50, window: 86_400 },
   export: { limit: 5, window: 86_400 },
   appeal: { limit: 5, window: 86_400 },
+  read: { limit: 900, window: 3_600 },
+  auth: { limit: 20, window: 3_600 },
 } as const;
 
 export type LimitName = keyof typeof LIMITS;
@@ -31,8 +34,13 @@ export async function enforceRateLimit(name: LimitName, subject: string, overrid
   if (!ok) throw new AppError('rate_limited', 'You’re doing that a lot. Please take a break and try again later.');
 }
 
-/** Best-effort client IP (Vercel sets x-forwarded-for). Used only as a rate-limit key. */
+/**
+ * Best-effort client identifier for rate limiting (Vercel sets x-forwarded-for).
+ * The IP is hashed with a server secret so raw addresses are never stored.
+ */
 export async function clientIp(): Promise<string> {
   const h = await headers();
-  return (h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || 'unknown').slice(0, 64);
+  const ip = (h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || 'unknown').slice(0, 64);
+  const salt = process.env.RATE_LIMIT_SALT ?? process.env.SUPABASE_JWT_SECRET ?? 'beenthere-dev';
+  return 'ip_' + createHash('sha256').update(`${salt}:${ip}`).digest('base64url').slice(0, 22);
 }

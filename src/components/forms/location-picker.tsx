@@ -39,7 +39,7 @@ export function LocationPicker({ center, value, onChange, error }: {
           <IconLocate size={16} /> {locating ? 'Locating…' : 'Use my location'}
         </button>
       </div>
-      <LeafletMap center={value ?? center} zoom={value ? 17 : center.zoom} picker={value} onPick={onChange}
+      <LeafletMap center={center} zoom={center.zoom} picker={value} onPick={onChange}
         label="Map: tap to place the pin at the entrance" className="aspect-[4/3] w-full rounded-sm border border-line md:aspect-[16/9]" />
       <p className="meta mt-2" aria-live="polite">
         {value ? `Pinned at ${value.lat.toFixed(5)}, ${value.lng.toFixed(5)} — drag the pin to adjust.` : 'Tap the map at the entrance. Zoom in for accuracy.'}

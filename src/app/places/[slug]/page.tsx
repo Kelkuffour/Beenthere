@@ -47,7 +47,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${p.name} — ${p.area}, ${p.city}`,
     description,
     alternates: { canonical: `/places/${p.slug}` },
-    openGraph: { title: `${p.name} · ${p.area}, ${p.city}`, description, url: `/places/${p.slug}`, type: 'website' },
+    openGraph: {
+      title: `${p.name} · ${p.area}, ${p.city}`, description, url: `/places/${p.slug}`, type: 'website',
+      images: p.cover ? [{ url: mediaUrl(p.cover.key, 1600), width: 1600, alt: `${p.name}, ${p.area}` }] : undefined,
+    },
+    twitter: { card: p.cover ? 'summary_large_image' : 'summary' },
     // Thin profiles (no photos left) are not worth indexing.
     robots: p.photoCount === 0 ? { index: false, follow: true } : undefined,
   };

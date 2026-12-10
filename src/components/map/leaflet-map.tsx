@@ -43,7 +43,7 @@ export function LeafletMap({
   const pickerRef = useRef<Marker | null>(null);
   const LRef = useRef<typeof import('leaflet') | null>(null);
   const cbs = useRef({ onPick, onBoundsChange });
-  cbs.current = { onPick, onBoundsChange };
+  useEffect(() => { cbs.current = { onPick, onBoundsChange }; });
 
   useEffect(() => {
     let cancelled = false;
@@ -112,7 +112,7 @@ export function LeafletMap({
       } else {
         pickerRef.current.setLatLng([picker.lat, picker.lng]);
       }
-      if (!map.getBounds().contains([picker.lat, picker.lng])) map.panTo([picker.lat, picker.lng]);
+      if (!map.getBounds().contains([picker.lat, picker.lng])) map.setView([picker.lat, picker.lng], Math.max(map.getZoom(), 16));
     };
     sync();
     const node = el.current;

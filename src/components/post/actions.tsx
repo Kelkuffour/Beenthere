@@ -147,7 +147,7 @@ export function BeenThereButton({ locationId, visitedOn, signedIn }: { locationI
   );
 }
 
-export function DeletePostButton({ postId, label = 'Delete' }: { postId: string; label?: string }) {
+export function DeletePostButton({ postId, label = 'Delete', goToPlace }: { postId: string; label?: string; goToPlace?: boolean }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
@@ -158,7 +158,7 @@ export function DeletePostButton({ postId, label = 'Delete' }: { postId: string;
           if (!window.confirm('Delete this post and its photos? This can’t be undone.')) return;
           start(async () => {
             const r = await deletePostAction(postId);
-            if (r.ok) router.refresh(); else setError(r.error);
+            if (!r.ok) setError(r.error); else if (goToPlace) router.push(`/places/${r.data.slug}`); else router.refresh();
           });
         }}>
         {pending ? 'Deleting…' : label}
