@@ -17,6 +17,7 @@ export default defineConfig({
           globalSetup: ['tests/db/global-setup.ts'],
           fileParallelism: false,
           testTimeout: 30000,
+          env: { DATABASE_URL: process.env.TEST_DATABASE_URL ?? 'postgres://beenthere:beenthere@localhost:5432/beenthere_test', STORAGE_DRIVER: 'local', NODE_ENV: 'test' },
           hookTimeout: 60000,
         },
       },

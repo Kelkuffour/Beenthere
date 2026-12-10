@@ -32,3 +32,8 @@ create or replace function auth.jwt() returns jsonb language sql stable as $$
                   nullif(current_setting('request.jwt.claims', true), ''))::jsonb
 $$;
 grant execute on function auth.uid(), auth.role(), auth.jwt() to anon, authenticated, service_role;
+
+-- Supabase roles resolve extension functions/types through the extensions schema.
+do $$ begin
+  execute format('alter database %I set search_path = "$user", public, extensions', current_database());
+end $$;

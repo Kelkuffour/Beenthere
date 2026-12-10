@@ -202,10 +202,11 @@ create or replace function public.bt_no_future_dates()
 returns trigger language plpgsql set search_path = public as $$
 declare d date;
 begin
-  d := case tg_table_name
-         when 'posts' then new.visit_date
-         when 'visits' then new.visited_on
-         when 'spending_reports' then new.visit_date end;
+  if tg_table_name = 'visits' then
+    d := new.visited_on;
+  else
+    d := new.visit_date;
+  end if;
   if d is not null and d > current_date + 1 then
     raise exception 'visit date cannot be in the future' using errcode = '22023';
   end if;
